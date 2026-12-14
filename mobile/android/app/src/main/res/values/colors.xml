@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HERCULES brand yellow (from the app icon) on near-black -->
+    <color name="colorPrimary">#FFD400</color>
+    <color name="colorPrimaryDark">#050505</color>
+    <color name="colorAccent">#FFD400</color>
+</resources>
