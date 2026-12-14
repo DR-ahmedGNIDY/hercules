@@ -38,7 +38,7 @@ export function CoachSettingsView({ socialLinks }: { socialLinks: SocialLinks | 
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label>{t.auth.brandName}</Label><Input defaultValue={L("HERCULES", "HERCULES")} /></div>
-            <div className="space-y-2"><Label>{L("رقم واتساب", "WhatsApp number")}</Label><Input dir="ltr" placeholder="201067245547" /></div>
+            <div className="space-y-2"><Label>{L("رقم واتساب", "WhatsApp number")}</Label><Input dir="ltr" placeholder="201017529160" /></div>
           </CardContent>
         </Card>
 

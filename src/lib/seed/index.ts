@@ -20,7 +20,7 @@ export async function seedSettings(log: Log) {
   if (await Settings.findOne({ key: "global" })) return log("• settings — skipped");
   await Settings.create({
     key: "global",
-    adminWhatsapp: process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "201067245547",
+    adminWhatsapp: process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "201017529160",
   });
   log("✓ settings seeded");
 }

@@ -37,7 +37,7 @@ export default function AdminSettingsPage() {
           <CardContent>
             <div className="space-y-2">
               <Label>{L("رقم واتساب الإدارة", "Admin WhatsApp number")}</Label>
-              <Input dir="ltr" defaultValue="201067245547" />
+              <Input dir="ltr" defaultValue="201017529160" />
               <p className="text-xs text-muted-foreground">{L("يُستخدم في زر «تواصل مع الإدارة» لدى المدربين.", "Used by the coaches' “Contact Administration” button.")}</p>
             </div>
           </CardContent>

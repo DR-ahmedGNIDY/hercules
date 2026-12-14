@@ -218,9 +218,9 @@ export const FAQ: { q: L; a: L }[] = [
 
 export const CONTACT = {
   /** Local display format. */
-  phone: "01067245547",
+  phone: "01017529160",
   /** International format, digits only — for wa.me links. */
-  whatsapp: "201067245547",
+  whatsapp: "201017529160",
   instapay: "01067245547",
   whatsappGreeting: {
     ar: "مرحبا كابتن، حابب أستفسر عن الاشتراك",
