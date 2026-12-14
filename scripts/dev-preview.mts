@@ -91,7 +91,7 @@ async function main() {
 
   // Second client with a near-expiry subscription, for testing the countdown
   // banner — and no forced password change so the rest of the app is usable.
-  await User.create({
+  const mona = await User.create({
     name: "Mona Khaled",
     username: "client2",
     passwordHash: await hashPassword("Client123!"),
@@ -107,6 +107,14 @@ async function main() {
       subscriptionEndDate: new Date(now + 2 * 86_400_000),
     },
   });
+
+  // Two progress check-ins (photo + weight) so the before/after comparison has data.
+  const { ProgressEntry } = await import("@/models/ProgressEntry");
+  await ProgressEntry.create([
+    { client: mona._id, coach: coach._id, date: new Date(now - 60 * 86_400_000), weight: 82, photos: { front: { url: "/brand/coach/coach-4.webp" } } },
+    { client: mona._id, coach: coach._id, date: new Date(now - 30 * 86_400_000), weight: 78.5 },
+    { client: mona._id, coach: coach._id, date: new Date(now - 2 * 86_400_000), weight: 75, photos: { front: { url: "/brand/coach/coach-1.webp" } } },
+  ]);
 
   console.log("\n✓ In-memory MongoDB seeded:");
   console.log(`  admin  / Admin123!   (super_admin)`);

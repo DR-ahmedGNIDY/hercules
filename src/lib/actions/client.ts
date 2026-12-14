@@ -6,6 +6,7 @@ import { runAction, ok, fail, type ActionResult } from "./result";
 import { getOwnCoachId, updateOwnProfile, changeOwnPassword } from "@/lib/services/client-self";
 import { submitCheckin } from "@/lib/services/checkins";
 import { addMeasurement, type MeasurementInput } from "@/lib/services/progress";
+import { createNotification } from "@/lib/services/notifications";
 import { logExercise, getExerciseHistoryByName, type LogExerciseInput } from "@/lib/services/workout-logs";
 import { createWorkoutReport } from "@/lib/services/workout-reports";
 import { workoutReportSchema, type WorkoutReportInput } from "@/lib/validations/workout-report";
@@ -29,8 +30,35 @@ export async function addMeasurementAction(
     const { clientId } = await getClientWriteCtx();
     const coachId = await getOwnCoachId(clientId);
     if (!coachId) return fail("لا يوجد مدرب", "NO_COACH");
+    const hasPhoto = !!(input.photos?.front?.url || input.photos?.side?.url || input.photos?.back?.url);
+    const w = input.weight;
+    if (w != null && (!Number.isFinite(w) || w < 20 || w > 400)) return fail("الوزن غير صحيح", "BAD_WEIGHT");
+    if (w == null && !hasPhoto && input.chest == null && input.waist == null && input.arms == null && input.thighs == null && input.bodyFat == null)
+      return fail("سجّل صورة أو وزن على الأقل", "EMPTY");
     await addMeasurement(clientId, coachId, input);
     revalidatePath("/client/progress");
+    revalidatePath("/coach/progress/photos");
+    revalidatePath(`/coach/clients/${clientId}`);
+    // Let the coach know — never block the check-in on a notification failure.
+    try {
+      const { User } = await import("@/models/User");
+      const me = await User.findById(clientId).select("name").lean();
+      const name = me?.name ?? "";
+      const what = hasPhoto ? (w != null ? `صورة + وزن ${w} كجم` : "صورة جديدة") : w != null ? `وزن ${w} كجم` : "قياسات جديدة";
+      const whatEn = hasPhoto ? (w != null ? `photo + ${w} kg` : "new photo") : w != null ? `${w} kg` : "new measurements";
+      await createNotification({
+        recipient: coachId,
+        type: "new_checkin",
+        titleAr: `متابعة جديدة من ${name}`,
+        titleEn: `New check-in from ${name}`,
+        bodyAr: what,
+        bodyEn: whatEn,
+        link: `/coach/progress/photos?client=${clientId}`,
+        target: { route: "coach_progress", entityId: clientId },
+      });
+    } catch (err) {
+      console.error("[progress] coach notification failed", err);
+    }
     return ok();
   });
 }

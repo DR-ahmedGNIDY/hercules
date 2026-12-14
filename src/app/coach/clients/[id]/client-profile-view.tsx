@@ -61,6 +61,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { ProgressCompare } from "@/components/progress/progress-compare";
 import { GOAL_LABELS, label, EXERCISE_CHANGE_QUICK_REASON_LABELS, REQUEST_STATUS_LABELS } from "@/lib/i18n/labels";
 import { updateClientAction, deleteClientAction, resetClientPasswordAction } from "@/lib/actions/clients";
 import { resumeClientAction, cancelClientAction } from "@/lib/actions/subscription-freeze";
@@ -150,6 +151,7 @@ type Measurement = {
   waist?: number;
   arms?: number;
   thighs?: number;
+  photos?: { front?: { url: string }; side?: { url: string }; back?: { url: string } };
 };
 
 export function ClientProfileView({
@@ -658,7 +660,8 @@ export function ClientProfileView({
         </TabsContent>
         )}
 
-        <TabsContent value="progress">
+        <TabsContent value="progress" className="space-y-4">
+          {history.length > 0 && <ProgressCompare entries={history} />}
           {history.length === 0 ? (
             <EmptyState icon={Camera} title={L("لا توجد قياسات بعد", "No measurements yet")} description={L("ستظهر القياسات هنا عندما يسجلها العميل.", "Measurements appear here once the client logs them.")} />
           ) : (

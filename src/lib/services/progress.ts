@@ -114,3 +114,54 @@ export function toWeightSeries(
       value: h.weight as number,
     }));
 }
+
+export interface ClientProgressGroup {
+  clientId: string;
+  clientName: string;
+  entries: {
+    date: string;
+    weight?: number;
+    photos?: IProgressPhotos;
+  }[];
+  lastDate: string;
+}
+type IProgressPhotos = {
+  front?: { url: string; publicId?: string };
+  side?: { url: string; publicId?: string };
+  back?: { url: string; publicId?: string };
+};
+
+/**
+ * Every check-in (photo and/or weight) of a coach's clients, grouped per
+ * client (entries ascending), clients ordered by their latest check-in.
+ */
+export async function getCoachProgressByClient(coachId: string): Promise<ClientProgressGroup[]> {
+  await connectToDatabase();
+  if (!Types.ObjectId.isValid(coachId)) return [];
+  const rows = await ProgressEntry.find({
+    coach: new Types.ObjectId(coachId),
+    $or: [
+      { weight: { $exists: true, $ne: null } },
+      { "photos.front.url": { $exists: true } },
+      { "photos.side.url": { $exists: true } },
+      { "photos.back.url": { $exists: true } },
+    ],
+  })
+    .select("client date weight photos")
+    .populate("client", "name")
+    .sort({ date: 1 })
+    .lean();
+
+  const groups = new Map<string, ClientProgressGroup>();
+  for (const r of rows) {
+    const c = r.client as unknown as { _id?: Types.ObjectId; name?: string } | null;
+    if (!c?._id) continue;
+    const id = c._id.toString();
+    const date = new Date(r.date).toISOString();
+    const g = groups.get(id) ?? { clientId: id, clientName: c.name ?? "—", entries: [], lastDate: date };
+    g.entries.push({ date, weight: r.weight ?? undefined, photos: serialize(r.photos ?? {}) as IProgressPhotos });
+    g.lastDate = date;
+    groups.set(id, g);
+  }
+  return [...groups.values()].sort((a, b) => b.lastDate.localeCompare(a.lastDate));
+}

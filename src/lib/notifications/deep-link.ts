@@ -16,6 +16,7 @@ const WEB_ROUTES: Record<string, RouteBuilder> = {
   coach_client: (t) => `/coach/clients/${t.entityId ?? ""}`,
   coach_messages: () => `/coach/messages`,
   coach_checkins: () => `/coach/checkins`,
+  coach_progress: (t) => `/coach/progress/photos${t.entityId ? `?client=${t.entityId}` : ""}`,
   coach_requests: () => `/coach/requests`,
   coach_subscription: () => `/coach/subscription`,
   client_workout: () => `/client/workout`,

@@ -77,6 +77,7 @@ export default async function ClientProfilePage({
     waist?: number;
     arms?: number;
     thighs?: number;
+    photos?: { front?: { url: string }; side?: { url: string }; back?: { url: string } };
   }[];
 
   const userCanAccessWorkout = canAccessWorkout(ctx);

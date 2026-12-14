@@ -3,27 +3,22 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Plus, Scale, Camera, TrendingDown, TrendingUp, Loader2 } from "lucide-react";
+import { Camera, CheckCircle2, ChevronDown, Loader2, Scale, TrendingDown, TrendingUp, X } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { EmptyState } from "@/components/dashboard/empty-state";
 import { LineTrend } from "@/components/dashboard/charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { CloudinaryUpload } from "@/components/media/cloudinary-upload";
+import { ProgressCompare } from "@/components/progress/progress-compare";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { toast } from "@/components/ui/toast";
 import { addMeasurementAction } from "@/lib/actions/client";
 
 type Photo = { url: string; publicId?: string };
+type Pose = "front" | "side" | "back";
 export interface Entry {
   date: string;
   weight?: number;
@@ -38,7 +33,6 @@ export interface Entry {
 export function ProgressView({ history }: { history: Entry[] }) {
   const { t, locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
-  const [open, setOpen] = useState(false);
 
   const weightSeries = history
     .filter((h) => typeof h.weight === "number")
@@ -58,117 +52,167 @@ export function ProgressView({ history }: { history: Entry[] }) {
   const photoEntries = history.filter((h) => h.photos && (h.photos.front || h.photos.side || h.photos.back)).reverse();
 
   return (
-    <div>
-      <PageHeader title={t.dashboard.clientNav.progress} description={L("تابع تطورك مع الوقت.", "Track your progress over time.")}>
-        <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />{L("تسجيل قياس", "Log measurement")}</Button>
-      </PageHeader>
+    <div className="space-y-6">
+      <PageHeader title={t.dashboard.clientNav.progress} description={L("صوّر نفسك واكتب وزنك، والكابتن هيتابع معاك.", "Snap a photo and log your weight — your coach follows along.")} />
 
-      {history.length === 0 ? (
-        <EmptyState icon={Scale} title={L("لا توجد قياسات بعد", "No measurements yet")} description={L("سجّل أول قياس لمتابعة تطورك.", "Log your first measurement to start tracking.")}>
-          <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />{L("تسجيل قياس", "Log measurement")}</Button>
-        </EmptyState>
-      ) : (
-        <>
-          <Card className="mb-6">
-            <CardHeader><CardTitle className="text-base">{t.client.weightTrend}</CardTitle></CardHeader>
-            <CardContent>
-              {weightSeries.length > 0 ? <LineTrend data={weightSeries} xKey="label" yKey="value" height={260} /> : <p className="py-6 text-center text-sm text-muted-foreground">{L("لا توجد بيانات وزن", "No weight data")}</p>}
-            </CardContent>
-          </Card>
+      <QuickCheckin />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {fields.map((f) => {
-              const cur = latest?.[f.key] as number | undefined;
-              const start = first?.[f.key] as number | undefined;
-              const change = cur != null && start != null ? +(cur - start).toFixed(1) : null;
-              if (cur == null) return null;
-              const down = (change ?? 0) <= 0;
-              return (
-                <Card key={String(f.key)}>
-                  <CardContent className="flex items-center justify-between p-5">
-                    <div><p className="text-sm text-muted-foreground">{f.label}</p><p className="text-xl font-bold">{cur}<span className="text-sm font-normal text-muted-foreground"> {f.unit}</span></p></div>
-                    {change != null && <Badge variant={down ? "success" : "secondary"} className="gap-1">{down ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}{Math.abs(change)}</Badge>}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </>
+      <ProgressCompare entries={history} />
+
+      {weightSeries.length > 1 && (
+        <Card>
+          <CardHeader><CardTitle className="text-base">{t.client.weightTrend}</CardTitle></CardHeader>
+          <CardContent><LineTrend data={weightSeries} xKey="label" yKey="value" height={240} /></CardContent>
+        </Card>
       )}
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">{t.dashboard.coachNav.progressPhotos}</h2>
-      {photoEntries.length === 0 ? (
-        <EmptyState icon={Camera} title={L("لا توجد صور بعد", "No photos yet")} description={L("أضف صور التقدم عند تسجيل قياس.", "Add progress photos when logging a measurement.")} />
-      ) : (
-        <div className="space-y-4">
-          {photoEntries.map((e, i) => (
-            <Card key={i}>
-              <CardHeader><CardTitle className="text-sm font-medium" dir="ltr">{new Date(e.date).toISOString().slice(0, 10)}</CardTitle></CardHeader>
-              <CardContent className="flex flex-wrap gap-3">
-                {(["front", "side", "back"] as const).map((pos) => {
-                  const p = e.photos?.[pos];
-                  if (!p) return null;
-                  return <div key={pos} className="space-y-1 text-center"><Image src={p.url} alt={pos} width={140} height={180} className="h-44 w-auto rounded-lg object-cover" /><span className="text-xs text-muted-foreground">{L({ front: "أمامي", side: "جانبي", back: "خلفي" }[pos], pos)}</span></div>;
-                })}
-              </CardContent>
-            </Card>
-          ))}
+      {history.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {fields.map((f) => {
+            const cur = latest?.[f.key] as number | undefined;
+            const start = first?.[f.key] as number | undefined;
+            const change = cur != null && start != null ? +(cur - start).toFixed(1) : null;
+            if (cur == null) return null;
+            const down = (change ?? 0) <= 0;
+            return (
+              <Card key={String(f.key)}>
+                <CardContent className="flex items-center justify-between p-5">
+                  <div><p className="text-sm text-muted-foreground">{f.label}</p><p className="text-xl font-bold">{cur}<span className="text-sm font-normal text-muted-foreground"> {f.unit}</span></p></div>
+                  {change != null && change !== 0 && <Badge variant={down ? "success" : "secondary"} className="gap-1">{down ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}{Math.abs(change)}</Badge>}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 
-      <LogMeasurementDialog open={open} onOpenChange={setOpen} />
+      {photoEntries.length > 0 && (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold">{L("كل المتابعات", "All check-ins")}</h2>
+          <div className="space-y-3">
+            {photoEntries.map((e, i) => (
+              <Card key={i}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                  <CardTitle className="text-sm font-medium" dir="ltr">{new Date(e.date).toISOString().slice(0, 10)}</CardTitle>
+                  {typeof e.weight === "number" && <Badge variant="secondary" dir="ltr">{e.weight} kg</Badge>}
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-3">
+                  {(["front", "side", "back"] as const).map((pos) => {
+                    const p = e.photos?.[pos];
+                    if (!p) return null;
+                    return <Image key={pos} src={p.url} alt={pos} width={120} height={160} className="h-36 w-auto rounded-lg object-cover" />;
+                  })}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function LogMeasurementDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+/** One-tap check-in: a photo + the current weight. Extra measurements are optional. */
+function QuickCheckin() {
   const { t, locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const router = useRouter();
   const [saving, startSaving] = useTransition();
-  const [v, setV] = useState({ weight: "", bodyFat: "", chest: "", waist: "", arms: "", thighs: "" });
-  const [photos, setPhotos] = useState<{ front?: Photo; side?: Photo; back?: Photo }>({});
-  const set = (k: keyof typeof v) => (val: string) => setV((s) => ({ ...s, [k]: val }));
+  const [weight, setWeight] = useState("");
+  const [more, setMore] = useState(false);
+  const [extra, setExtra] = useState({ bodyFat: "", chest: "", waist: "", arms: "", thighs: "" });
+  const [photos, setPhotos] = useState<Partial<Record<Pose, Photo>>>({});
+  const poseLabel = (p: Pose) => L({ front: "أمامي", side: "جانبي", back: "خلفي" }[p], p);
+
+  const canSave = !!weight || Object.keys(photos).length > 0;
 
   function save() {
     startSaving(async () => {
       const num = (x: string) => (x ? Number(x) : undefined);
       const res = await addMeasurementAction({
-        weight: num(v.weight), bodyFat: num(v.bodyFat), chest: num(v.chest), waist: num(v.waist), arms: num(v.arms), thighs: num(v.thighs),
+        weight: num(weight),
+        bodyFat: num(extra.bodyFat), chest: num(extra.chest), waist: num(extra.waist), arms: num(extra.arms), thighs: num(extra.thighs),
         photos,
       });
-      if (res.ok) { setV({ weight: "", bodyFat: "", chest: "", waist: "", arms: "", thighs: "" }); setPhotos({}); onOpenChange(false); router.refresh(); }
+      if (res.ok) {
+        setWeight(""); setPhotos({}); setExtra({ bodyFat: "", chest: "", waist: "", arms: "", thighs: "" }); setMore(false);
+        toast.success(L("اتسجلت المتابعة — الكابتن هيشوفها", "Check-in saved — your coach will see it"));
+        router.refresh();
+      } else {
+        toast.error(L("حصلت مشكلة، جرب تاني", "Something went wrong, try again"));
+      }
     });
   }
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader><DialogTitle>{L("تسجيل قياس", "Log measurement")}</DialogTitle></DialogHeader>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5"><Label>{L("الوزن (كجم)", "Weight (kg)")}</Label><Input type="number" value={v.weight} onChange={(e) => set("weight")(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label>{L("نسبة الدهون %", "Body fat %")}</Label><Input type="number" value={v.bodyFat} onChange={(e) => set("bodyFat")(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label>{L("الصدر (سم)", "Chest (cm)")}</Label><Input type="number" value={v.chest} onChange={(e) => set("chest")(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label>{L("الخصر (سم)", "Waist (cm)")}</Label><Input type="number" value={v.waist} onChange={(e) => set("waist")(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label>{L("الذراع (سم)", "Arms (cm)")}</Label><Input type="number" value={v.arms} onChange={(e) => set("arms")(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label>{L("الفخذ (سم)", "Thighs (cm)")}</Label><Input type="number" value={v.thighs} onChange={(e) => set("thighs")(e.target.value)} /></div>
+  const slot = (pos: Pose, big = false) => {
+    const p = photos[pos];
+    return (
+      <div className={big ? "w-36 shrink-0" : "w-20 shrink-0"}>
+        <div className={`relative overflow-hidden rounded-xl border-2 border-dashed border-border bg-muted ${big ? "aspect-[3/4]" : "aspect-[3/4]"}`}>
+          {p ? (
+            <>
+              <Image src={p.url} alt={pos} fill sizes="150px" className="object-cover" />
+              <button type="button" onClick={() => setPhotos((s) => { const n = { ...s }; delete n[pos]; return n; })} className="absolute end-1 top-1 rounded-full bg-black/70 p-1 text-white" aria-label={t.common.delete}>
+                <X className="h-3 w-3" />
+              </button>
+            </>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-1">
+              {big && <Camera className="h-7 w-7 text-muted-foreground" />}
+              <CloudinaryUpload kind="progress" iconOnly onUploaded={(url, publicId) => setPhotos((s) => ({ ...s, [pos]: { url, publicId } }))} />
+            </div>
+          )}
         </div>
-        <div>
-          <Label className="mb-1.5 block">{t.dashboard.coachNav.progressPhotos}</Label>
-          <div className="flex flex-wrap gap-2">
-            {(["front", "side", "back"] as const).map((pos) => (
-              <div key={pos} className="flex flex-col items-center gap-1">
-                <CloudinaryUpload kind="progress" iconOnly onUploaded={(url, publicId) => setPhotos((p) => ({ ...p, [pos]: { url, publicId } }))} />
-                <span className="text-xs text-muted-foreground">{L({ front: "أمامي", side: "جانبي", back: "خلفي" }[pos], pos)}{photos[pos] ? " ✓" : ""}</span>
-              </div>
-            ))}
+        <p className="mt-1 text-center text-xs text-muted-foreground">{poseLabel(pos)}</p>
+      </div>
+    );
+  };
+
+  return (
+    <Card className="border-primary/40">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base"><Camera className="h-4 w-4 text-primary" />{L("متابعة جديدة", "New check-in")}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-end gap-4">
+          {slot("front", true)}
+          <div className="min-w-[10rem] flex-1 space-y-3">
+            <div className="space-y-1.5">
+              <Label className="flex items-center gap-1.5"><Scale className="h-4 w-4" />{L("وزنك النهارده (كجم)", "Today's weight (kg)")}</Label>
+              <Input type="number" inputMode="decimal" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="75" className="h-12 text-lg" dir="ltr" />
+            </div>
+            <Button onClick={save} disabled={saving || !canSave} className="h-11 w-full">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+              {L("سجّل المتابعة", "Save check-in")}
+            </Button>
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{t.common.cancel}</Button>
-          <Button onClick={save} disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{t.common.save}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+        <button type="button" onClick={() => setMore((m) => !m)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronDown className={`h-4 w-4 transition ${more ? "rotate-180" : ""}`} />
+          {L("صور وقياسات أكتر (اختياري)", "More photos & measurements (optional)")}
+        </button>
+
+        {more && (
+          <div className="space-y-4">
+            <div className="flex gap-3">{slot("side")}{slot("back")}</div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {([
+                ["bodyFat", L("نسبة الدهون %", "Body fat %")],
+                ["chest", L("الصدر (سم)", "Chest (cm)")],
+                ["waist", L("الخصر (سم)", "Waist (cm)")],
+                ["arms", L("الذراع (سم)", "Arms (cm)")],
+                ["thighs", L("الفخذ (سم)", "Thighs (cm)")],
+              ] as const).map(([k, label]) => (
+                <div key={k} className="space-y-1.5">
+                  <Label>{label}</Label>
+                  <Input type="number" inputMode="decimal" value={extra[k]} onChange={(e) => setExtra((s) => ({ ...s, [k]: e.target.value }))} dir="ltr" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
