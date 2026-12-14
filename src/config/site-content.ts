@@ -171,8 +171,8 @@ export const FAQ: { q: L; a: L }[] = [
   {
     q: { ar: "إزاي بدفع؟", en: "How do I pay?" },
     a: {
-      ar: "الدفع عن طريق إنستا باي أو فودافون كاش على الرقم 01067245547، وبعد ما الكابتن يأكد الدفع هيتواصل معاك على واتساب لتفعيل اشتراكك.",
-      en: "Pay by InstaPay or Vodafone Cash to 01067245547. Once the coach confirms the payment, he contacts you on WhatsApp to activate your subscription.",
+      ar: "الدفع عن طريق إنستا باي أو فودافون كاش على الرقم 01017529160، وبعد ما الكابتن يأكد الدفع هيتواصل معاك على واتساب لتفعيل اشتراكك.",
+      en: "Pay by InstaPay or Vodafone Cash to 01017529160. Once the coach confirms the payment, he contacts you on WhatsApp to activate your subscription.",
     },
   },
   {
@@ -196,7 +196,7 @@ export const CONTACT = {
   phone: "01017529160",
   /** International format, digits only — for wa.me links. */
   whatsapp: "201017529160",
-  instapay: "01067245547",
+  instapay: "01017529160",
   whatsappGreeting: {
     ar: "مرحبا كابتن، حابب أستفسر عن الاشتراك",
     en: "Hi coach, I'd like to ask about subscribing",
