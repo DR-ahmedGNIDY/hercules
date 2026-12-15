@@ -1,4 +1,5 @@
 import {
+  BellRing,
   LayoutDashboard,
   Users,
   Dumbbell,
@@ -158,6 +159,7 @@ export function getClientNav(t: Dictionary): NavSection[] {
         { label: n.workout, href: "/client/workout", icon: Dumbbell },
         { label: n.nutrition, href: "/client/nutrition", icon: Apple },
         { label: n.progress, href: "/client/progress", icon: TrendingUp },
+        { label: n.reminders, href: "/client/reminders", icon: BellRing },
         { label: n.checkin, href: "/client/checkin", icon: ClipboardCheck },
         { label: n.messages, href: "/client/messages", icon: MessageSquare },
         { label: n.profile, href: "/client/profile", icon: User },

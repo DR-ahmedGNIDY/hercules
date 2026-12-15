@@ -23,6 +23,8 @@ import type { ClientAccessState } from "@/lib/services/subscription";
 import { cn } from "@/lib/utils";
 import { SocialIcons } from "@/components/brand/social-icons";
 import type { SocialLinks } from "@/lib/social";
+import type { TodayHabits } from "@/lib/services/reminders";
+import { TodayHabitsCard } from "@/components/reminders/today-habits";
 
 interface HomeData {
   currentWeight: number | null;
@@ -37,7 +39,7 @@ interface HomeData {
   weightSeries: { label: string; value: number }[];
 }
 
-export function ClientHome({ data, access, social }: { data: HomeData; access: ClientAccessState; social?: SocialLinks }) {
+export function ClientHome({ data, access, social, habits }: { data: HomeData; access: ClientAccessState; social?: SocialLinks; habits?: TodayHabits }) {
   const { t, locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const Chevron = locale === "ar" ? ChevronLeft : ChevronRight;
@@ -124,6 +126,8 @@ export function ClientHome({ data, access, social }: { data: HomeData; access: C
           </p>
         )}
       </Card>
+
+      {habits && <TodayHabitsCard today={habits} showManageLink />}
 
       {/* Weight tiles */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4">

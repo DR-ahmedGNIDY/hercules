@@ -197,6 +197,7 @@ export const NOTIFICATION_TYPES = [
   "subscription_resumed",
   "subscription_renewed",
   "subscription_cancelled",
+  "health_reminder",
   "system",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

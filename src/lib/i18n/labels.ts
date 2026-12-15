@@ -33,6 +33,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, L> = {
   subscription_resumed: { ar: "استئناف الاشتراك", en: "Subscription resumed" },
   subscription_renewed: { ar: "تجديد الاشتراك", en: "Subscription renewed" },
   subscription_cancelled: { ar: "إيقاف الاشتراك", en: "Subscription ended" },
+  health_reminder: { ar: "تذكير المياه والفيتامينات", en: "Water & vitamin reminders" },
   system: { ar: "إشعارات النظام", en: "System announcements" },
 };
 

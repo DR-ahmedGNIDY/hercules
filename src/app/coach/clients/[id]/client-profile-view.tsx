@@ -62,6 +62,8 @@ import {
 } from "@/components/ui/select";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { ProgressCompare } from "@/components/progress/progress-compare";
+import { CoachRemindersTab, type AdherenceDay } from "@/components/reminders/coach-reminders-tab";
+import type { ReminderDTO } from "@/lib/services/reminders";
 import { GOAL_LABELS, label, EXERCISE_CHANGE_QUICK_REASON_LABELS, REQUEST_STATUS_LABELS } from "@/lib/i18n/labels";
 import { updateClientAction, deleteClientAction, resetClientPasswordAction } from "@/lib/actions/clients";
 import { resumeClientAction, cancelClientAction } from "@/lib/actions/subscription-freeze";
@@ -158,6 +160,8 @@ export function ClientProfileView({
   client,
   weightSeries,
   history,
+  reminders,
+  adherence,
   canWrite,
   canAccessWorkout,
   canAccessNutrition,
@@ -170,6 +174,8 @@ export function ClientProfileView({
   client: ProfileClient;
   weightSeries: { label: string; value: number }[];
   history: Measurement[];
+  reminders: ReminderDTO[];
+  adherence: AdherenceDay[];
   canWrite: boolean;
   canAccessWorkout: boolean;
   canAccessNutrition: boolean;
@@ -399,6 +405,7 @@ export function ClientProfileView({
             <TabsTrigger value="nutrition" className="shrink-0">{t.dashboard.coachNav.nutrition}</TabsTrigger>
           )}
           <TabsTrigger value="progress" className="shrink-0">{t.dashboard.coachNav.progress}</TabsTrigger>
+          <TabsTrigger value="reminders" className="shrink-0">{L("التذكيرات", "Reminders")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
@@ -687,6 +694,10 @@ export function ClientProfileView({
               })}
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="reminders">
+          <CoachRemindersTab clientId={client.id} reminders={reminders} adherence={adherence} canWrite={canWrite} />
         </TabsContent>
       </Tabs>
 

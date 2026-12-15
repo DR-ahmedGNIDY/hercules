@@ -14,6 +14,7 @@ import {
   Trophy,
   AlertTriangle,
   RefreshCw,
+  Droplets,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ar, enUS } from "date-fns/locale";
@@ -51,6 +52,7 @@ const ICONS: Partial<Record<NotificationType, typeof Bell>> = {
   performance_decline: AlertTriangle,
   exercise_change_request: RefreshCw,
   exercise_change_resolved: RefreshCw,
+  health_reminder: Droplets,
 };
 
 export function NotificationsMenu({
