@@ -8,7 +8,7 @@
     "errorPath": "offline.html"
   },
   "android": {
-    "appendUserAgent": "HerculesApp/1.0",
+    "appendUserAgent": "HerculesApp/1.1",
     "backgroundColor": "#050505",
     "allowMixedContent": false
   },
@@ -24,6 +24,10 @@
       "style": "DARK",
       "backgroundColor": "#050505",
       "overlaysWebView": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#FFD500"
     }
   }
 }

@@ -349,3 +349,78 @@ export async function runDueReminders(now: Date = new Date()) {
   }
   return { checked: reminders.length, sent, skipped };
 }
+
+// ─── device schedule (Android app local notifications) ────────────────────
+
+/** UTC instant of a Cairo wall-clock time ("YYYY-MM-DD", "HH:MM"), DST-safe. */
+export function cairoInstant(day: string, hm: string): Date {
+  const [y, mo, d] = day.split("-").map(Number);
+  const naive = Date.UTC(y, mo - 1, d, Number(hm.slice(0, 2)), Number(hm.slice(3, 5)));
+  let t = naive - 2 * 3_600_000;
+  for (let i = 0; i < 2; i++) {
+    const c = cairoClock(new Date(t));
+    const [cy, cm, cd] = c.day.split("-").map(Number);
+    const asUtc = Date.UTC(cy, cm - 1, cd, Math.floor(c.minutes / 60), c.minutes % 60);
+    t = naive - (asUtc - t);
+  }
+  return new Date(t);
+}
+
+export interface ScheduledNotice {
+  at: string; // ISO instant
+  kind: ReminderKind;
+  title: string;
+  body: string;
+}
+
+/**
+ * Upcoming reminder notifications for the next `days` days, ready for the
+ * phone to schedule locally. Today's water slots are dropped once the goal is
+ * reached, and doses already ticked today are skipped.
+ */
+export async function getUpcomingSchedule(
+  clientId: string,
+  now: Date = new Date(),
+  days = 7,
+  max = 120,
+): Promise<ScheduledNotice[]> {
+  await connectToDatabase();
+  if (!Types.ObjectId.isValid(clientId)) return [];
+  const today = cairoClock(now);
+  const [reminders, log] = await Promise.all([
+    Reminder.find({ client: clientId, active: true }).lean() as Promise<IReminder[]>,
+    HabitLog.findOne({ client: clientId, day: today.day }).lean(),
+  ]);
+  const taken = new Set(log?.taken ?? []);
+  const out: ScheduledNotice[] = [];
+
+  for (let i = 0; i < days; i++) {
+    const c = cairoClock(new Date(now.getTime() + i * 86_400_000));
+    const isToday = c.day === today.day;
+    for (const r of reminders) {
+      if (!activeOn(r, c.weekday)) continue;
+      if (isToday && r.kind === "water" && r.water && (log?.waterMl ?? 0) >= r.water.goalMl) continue;
+      for (const slot of slotsOf(r)) {
+        const at = cairoInstant(c.day, slot);
+        if (at.getTime() <= now.getTime()) continue;
+        if (isToday && r.kind === "supplement" && taken.has(`${String(r._id)}@${slot}`)) continue;
+        out.push(
+          r.kind === "water"
+            ? {
+                at: at.toISOString(),
+                kind: "water",
+                title: "💧 وقت تشرب مياه",
+                body: r.water ? `اشرب كوباية دلوقتي — هدفك النهارده ${r.water.goalMl / 1000} لتر.` : "اشرب كوباية مياه دلوقتي.",
+              }
+            : {
+                at: at.toISOString(),
+                kind: "supplement",
+                title: `💊 ميعاد ${r.title}`,
+                body: r.dose ? `الجرعة: ${r.dose}` : "متنساش تاخده ✓",
+              },
+        );
+      }
+    }
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at)).slice(0, max);
+}

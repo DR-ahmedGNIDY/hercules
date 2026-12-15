@@ -13,3 +13,15 @@ the app with no new APK.
 
 Icons and splash: replace `assets/logo.png`, then
 `npx @capacitor/assets generate --android --iconBackgroundColor "#050505" --splashBackgroundColor "#050505"`.
+
+## Reminder notifications (water & vitamins)
+
+`@capacitor/local-notifications` schedules a client's reminders **on the phone**,
+so they fire on time even offline or with the app closed. The site does the work
+(`src/components/providers/native-reminders.tsx`): on launch, resume, navigation
+and every reminder/water/dose change it fetches `/api/me/reminders` (next 7 days,
+already filtered for today's progress), cancels the pending notifications and
+schedules the new list. Tapping a notification opens `/client/reminders`.
+
+Adding a native plugin needs a new APK (website-only changes don't).
+Status-bar icon: `android/app/src/main/res/drawable/ic_stat_notify.xml`.

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { TodayHabits } from "@/lib/services/reminders";
 import { addWaterAction, setDoseTakenAction } from "@/lib/actions/reminders";
 import { fmtTime } from "./reminders-manager";
+import { notifyRemindersChanged } from "@/components/providers/native-reminders";
 
 /** Today's water counter + vitamin checklist. Renders nothing when the client has no reminders. */
 export function TodayHabitsCard({ today, showManageLink }: { today: TodayHabits; showManageLink?: boolean }) {
@@ -37,6 +38,7 @@ export function TodayHabitsCard({ today, showManageLink }: { today: TodayHabits;
       addMl(delta);
       const res = await addWaterAction(delta);
       if (!res.ok) toast.error(res.error);
+      else notifyRemindersChanged();
       router.refresh();
     });
   const dose = (key: string, on: boolean) =>
@@ -44,6 +46,7 @@ export function TodayHabitsCard({ today, showManageLink }: { today: TodayHabits;
       setTaken({ key, on });
       const res = await setDoseTakenAction(key, on);
       if (!res.ok) toast.error(res.error);
+      else notifyRemindersChanged();
       router.refresh();
     });
 

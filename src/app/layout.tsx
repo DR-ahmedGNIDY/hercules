@@ -3,6 +3,7 @@ import { Anton, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers/providers";
 import { NativeAppBridge } from "@/components/providers/native-app-bridge";
+import { NativeReminders } from "@/components/providers/native-reminders";
 import { getLocale } from "@/lib/i18n/server";
 import { dirForLocale } from "@/lib/i18n/config";
 import { APP_URL } from "@/lib/app-url";
@@ -100,6 +101,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <Providers locale={locale}>
           <NativeAppBridge />
+          <NativeReminders />
           {children}
         </Providers>
       </body>

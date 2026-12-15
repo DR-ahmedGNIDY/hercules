@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { toast } from "@/components/ui/toast";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/utils";
+import { notifyRemindersChanged } from "@/components/providers/native-reminders";
 import type { ReminderDTO, ReminderInput } from "@/lib/services/reminders";
 import {
   saveMyReminderAction,
@@ -49,6 +50,7 @@ export function RemindersManager({ reminders, mode }: { reminders: ReminderDTO[]
     start(async () => {
       const res = mode.as === "coach" ? await toggleClientReminderAction(r.id, !r.active) : await toggleMyReminderAction(r.id, !r.active);
       if (!res.ok) toast.error(res.error);
+      else notifyRemindersChanged();
       router.refresh();
     });
   }
@@ -57,6 +59,7 @@ export function RemindersManager({ reminders, mode }: { reminders: ReminderDTO[]
     start(async () => {
       const res = mode.as === "coach" ? await deleteClientReminderAction(r.id) : await deleteMyReminderAction(r.id);
       if (!res.ok) toast.error(res.error);
+      else notifyRemindersChanged();
       router.refresh();
     });
   }
@@ -133,6 +136,7 @@ export function RemindersManager({ reminders, mode }: { reminders: ReminderDTO[]
             const res = mode.as === "coach" ? await saveClientReminderAction(mode.clientId, editing.id, input) : await saveMyReminderAction(editing.id, input);
             if (!res.ok) { toast.error(res.error); return; }
             toast.success(L("اتحفظ التذكير", "Reminder saved"));
+            notifyRemindersChanged();
             setEditing(null);
             router.refresh();
           }}
