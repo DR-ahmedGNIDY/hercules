@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@/lib/constants";
 import { PhoneTakenError, normalizePhone, phoneTail, phoneTailRegex } from "@/lib/phone";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
@@ -149,7 +150,7 @@ export async function createClient(
     passwordHash: await hashPassword(password),
     role: "client",
     status: "active",
-    locale: "ar",
+    locale: DEFAULT_LOCALE,
     mustChangePassword: false,
     clientProfile: {
       coach: new Types.ObjectId(coachId),

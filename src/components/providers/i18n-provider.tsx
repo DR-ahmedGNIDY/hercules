@@ -45,6 +45,8 @@ export function I18nProvider({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ locale: next }),
       }).catch(() => {});
+      // Android app: reschedule reminder notifications in the new language.
+      window.dispatchEvent(new Event("hercules:reminders-changed"));
       router.refresh();
     },
     [router],

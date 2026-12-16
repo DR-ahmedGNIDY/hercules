@@ -8,7 +8,7 @@ import type { NotificationPayload } from "./channels/types";
  * body, link, target, data — so that adapters receive finished content and stay
  * provider- and content-dumb (see channels/types.ts).
  */
-export function buildPayload(notification: INotification, locale = "ar"): NotificationPayload {
+export function buildPayload(notification: INotification, locale = "en"): NotificationPayload {
   const ar = locale === "ar";
   const data: Record<string, string> = {
     notificationId: String(notification._id),

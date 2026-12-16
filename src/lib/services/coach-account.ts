@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@/lib/constants";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/models/User";
@@ -70,7 +71,7 @@ export async function createCoachAccount(input: CreateCoachInput): Promise<{ coa
     passwordHash: await hashPassword(input.password),
     role: "coach",
     status: "active",
-    locale: "ar",
+    locale: DEFAULT_LOCALE,
     mustChangePassword: false,
     coachProfile: {
       whatsappNumber: input.whatsappNumber?.trim() || undefined,

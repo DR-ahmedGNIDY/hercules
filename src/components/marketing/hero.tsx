@@ -203,15 +203,21 @@ export function Hero({ banner, coachName }: { banner: string; coachName: string 
                 />
               </motion.div>
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/20 to-transparent" aria-hidden />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-center p-5 pb-6">
-                <span className="flex items-center gap-2 rounded-full border border-white/15 bg-black/50 py-1.5 pe-4 ps-1.5 backdrop-blur-xl">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                    <BadgeCheck className="h-4 w-4" />
-                  </span>
-                  <span className="text-sm font-semibold">{coachName}</span>
-                </span>
+              {/* Desktop: name tag over the bottom of the photo. */}
+              <div className="absolute inset-x-0 bottom-0 hidden items-end justify-center p-5 pb-6 lg:flex">
+                <CoachTag name={coachName} />
               </div>
             </motion.div>
+          </motion.div>
+
+          {/* Mobile/tablet: name tag under the photo so it doesn't cover it. */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.9, ease: EASE_OUT }}
+            className="relative z-30 mt-9 flex justify-center lg:hidden"
+          >
+            <CoachTag name={coachName} />
           </motion.div>
 
           {/* Outline copy of the word, in front of the photo (desktop uses the section-wide one). */}
@@ -357,5 +363,16 @@ function Tapes() {
         </div>
       </div>
     </div>
+  );
+}
+
+function CoachTag({ name }: { name: string }) {
+  return (
+    <span className="flex items-center gap-2 rounded-full border border-white/15 bg-black/50 py-1.5 pe-4 ps-1.5 backdrop-blur-xl">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <BadgeCheck className="h-4 w-4" />
+      </span>
+      <span className="text-sm font-semibold">{name}</span>
+    </span>
   );
 }

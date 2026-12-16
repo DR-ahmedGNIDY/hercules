@@ -383,7 +383,9 @@ export async function getUpcomingSchedule(
   now: Date = new Date(),
   days = 7,
   max = 120,
+  locale: "ar" | "en" = "en",
 ): Promise<ScheduledNotice[]> {
+  const ar = locale === "ar";
   await connectToDatabase();
   if (!Types.ObjectId.isValid(clientId)) return [];
   const today = cairoClock(now);
@@ -409,14 +411,16 @@ export async function getUpcomingSchedule(
             ? {
                 at: at.toISOString(),
                 kind: "water",
-                title: "💧 وقت تشرب مياه",
-                body: r.water ? `اشرب كوباية دلوقتي — هدفك النهارده ${r.water.goalMl / 1000} لتر.` : "اشرب كوباية مياه دلوقتي.",
+                title: ar ? "💧 وقت تشرب مياه" : "💧 Time to drink water",
+                body: ar
+                  ? r.water ? `اشرب كوباية دلوقتي — هدفك النهارده ${r.water.goalMl / 1000} لتر.` : "اشرب كوباية مياه دلوقتي."
+                  : r.water ? `Have a glass now — today's goal is ${r.water.goalMl / 1000} L.` : "Have a glass of water now.",
               }
             : {
                 at: at.toISOString(),
                 kind: "supplement",
-                title: `💊 ميعاد ${r.title}`,
-                body: r.dose ? `الجرعة: ${r.dose}` : "متنساش تاخده ✓",
+                title: ar ? `💊 ميعاد ${r.title}` : `💊 Time for ${r.title}`,
+                body: ar ? (r.dose ? `الجرعة: ${r.dose}` : "متنساش تاخده ✓") : r.dose ? `Dose: ${r.dose}` : "Don't forget to take it ✓",
               },
         );
       }

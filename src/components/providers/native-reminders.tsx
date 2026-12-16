@@ -112,7 +112,14 @@ async function sync(ln: LocalNotificationsPlugin, force: boolean) {
         if (perm.display !== "granted" && perm.display !== "denied") perm = await ln.requestPermissions();
         if (perm.display !== "granted") return;
         if (!channelReady && ln.createChannel) {
-          await ln.createChannel({ id: CHANNEL_ID, name: "تذكير المياه والفيتامينات", description: "مواعيد شرب المياه والفيتامينات", importance: 4, vibration: true });
+          const ar = document.documentElement.lang === "ar";
+          await ln.createChannel({
+            id: CHANNEL_ID,
+            name: ar ? "تذكير المياه والفيتامينات" : "Water & vitamin reminders",
+            description: ar ? "مواعيد شرب المياه والفيتامينات" : "Water and vitamin reminder times",
+            importance: 4,
+            vibration: true,
+          });
           channelReady = true;
         }
       }

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@/lib/constants";
 import { Types } from "mongoose";
 import { addMonths } from "date-fns";
 import { connectToDatabase } from "@/lib/db";
@@ -76,7 +77,7 @@ export async function registerClientAccount(input: ClientSignupInput): Promise<{
     passwordHash: await hashPassword(input.password),
     role: "client",
     status: "active",
-    locale: "ar",
+    locale: DEFAULT_LOCALE,
     mustChangePassword: false,
     clientProfile: {
       coach: new Types.ObjectId(coachId),

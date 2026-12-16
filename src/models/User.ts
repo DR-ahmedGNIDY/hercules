@@ -322,7 +322,7 @@ const UserSchema = new Schema<IUser>(
       index: true,
     },
     sessionVersion: { type: Number, default: 0 },
-    locale: { type: String, enum: LOCALES, default: "ar" },
+    locale: { type: String, enum: LOCALES, default: "en" },
     theme: { type: String, enum: THEMES, default: "system" },
     avatar: { type: MediaSchema },
     mustChangePassword: { type: Boolean, default: false },

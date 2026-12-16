@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@/lib/constants";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/models/User";
@@ -119,7 +120,7 @@ export async function createTeamMember(
     passwordHash: await hashPassword(password),
     role: "team_member",
     status: "active",
-    locale: "ar",
+    locale: DEFAULT_LOCALE,
     mustChangePassword: true,
     teamProfile: {
       ownerCoachId: new Types.ObjectId(ownerCoachId),
