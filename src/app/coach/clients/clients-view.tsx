@@ -1,5 +1,6 @@
 "use client";
 
+import { ClientLimitNotice } from "@/components/coach/client-limit-notice";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -71,10 +72,12 @@ export function ClientsView({
   clients,
   canWrite,
   limitReached = false,
+  maxClients,
 }: {
   clients: ClientListItem[];
   canWrite: boolean;
   limitReached?: boolean;
+  maxClients?: number;
 }) {
   const { t, locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
@@ -148,11 +151,7 @@ export function ClientsView({
         description={`${clients.length} ${t.dashboard.stats.myClients}`}
       >
         {canWrite && (
-          limitReached ? (
-            <Button asChild>
-              <Link href="/coach/subscription">{L("ترقية الاشتراك", "Upgrade subscription")}</Link>
-            </Button>
-          ) : (
+          limitReached ? null : (
             <Button asChild>
               <Link href="/coach/clients/new">
                 <UserPlus className="h-4 w-4" />
@@ -163,11 +162,7 @@ export function ClientsView({
         )}
       </PageHeader>
 
-      {canWrite && limitReached && (
-        <div className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {L("لقد وصلت إلى الحد الأقصى المسموح به في باقتك", "You've reached the maximum number of clients allowed in your plan")}
-        </div>
-      )}
+      {canWrite && limitReached && <ClientLimitNotice compact max={maxClients} className="mb-4" />}
 
       {clients.length === 0 ? (
         <EmptyState

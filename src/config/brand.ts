@@ -50,3 +50,13 @@ export const BRAND = {
 } as const;
 
 export type Brand = typeof BRAND;
+
+/**
+ * App-wide client cap per coach. A coach can hold up to this many active
+ * clients unless the platform admin sets a custom `coachProfile.maxClients`.
+ * Past the cap the coach is asked to contact the platform team on WhatsApp.
+ */
+export const DEFAULT_MAX_CLIENTS = 25;
+/** Platform team WhatsApp (international format, digits only). */
+export const PLATFORM_SUPPORT_WHATSAPP = "201028676395";
+export const PLATFORM_SUPPORT_PHONE = "01028676395";

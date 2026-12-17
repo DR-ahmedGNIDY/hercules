@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/models/User";
+import { DEFAULT_MAX_CLIENTS } from "@/config/brand";
 import "@/models/Plan";
 import { computeEffectiveCoachStatus, coachIsFrozen } from "@/lib/permissions";
 import type { AccountStatus } from "@/lib/constants";
@@ -135,14 +136,21 @@ export async function getCoachSubscriptionSummary(coachId: string): Promise<Coac
   const endDate = coach.coachProfile?.subscriptionEndDate ?? coach.coachProfile?.trialEndDate ?? null;
   const daysRemaining = endDate ? Math.ceil((endDate.getTime() - Date.now()) / 86_400_000) : null;
   const plan = coach.coachProfile?.currentPlan as unknown as { name?: { ar?: string; en?: string }; durationMonths?: number } | null;
-  const clientCount = await User.countDocuments({ role: "client", "clientProfile.coach": new Types.ObjectId(coachId) });
+  // Same rule as the cap check in services/clients: active, non-pending clients.
+  const clientCount = await User.countDocuments({
+    role: "client",
+    "clientProfile.coach": new Types.ObjectId(coachId),
+    "clientProfile.active": true,
+    "clientProfile.signupStatus": { $ne: "pending" },
+  });
+  const customMax = coach.coachProfile?.maxClients ?? 0;
 
   return {
     daysRemaining,
     endDate,
     planName: plan?.name?.ar ?? plan?.name?.en ?? (coach.coachProfile?.subscriptionStatus === "trial" ? "Trial" : null),
     planDurationMonths: plan?.durationMonths ?? null,
-    maxClients: coach.coachProfile?.maxClients ?? 0,
+    maxClients: customMax > 0 ? customMax : DEFAULT_MAX_CLIENTS,
     clientCount,
   };
 }

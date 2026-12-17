@@ -1,3 +1,4 @@
+import { DEFAULT_MAX_CLIENTS } from "@/config/brand";
 import { DEFAULT_LOCALE } from "@/lib/constants";
 import { PhoneTakenError, normalizePhone, phoneTail, phoneTailRegex } from "@/lib/phone";
 import { Types } from "mongoose";
@@ -35,27 +36,44 @@ const monthsToMs = (m: number) => m * 30 * 86_400_000;
 /** Error thrown when a coach tries to exceed their plan's client limit. */
 export class ClientLimitError extends Error {
   code = "CLIENT_LIMIT_REACHED";
-  constructor() {
-    super("لقد وصلت إلى الحد الأقصى المسموح به في باقتك");
+  constructor(max = DEFAULT_MAX_CLIENTS) {
+    super(`وصلت للحد الأقصى (${max} عميل). تواصل معانا عشان تزوّد العدد.`);
     this.name = "ClientLimitError";
   }
 }
 
-/**
- * Enforces a coach's plan `maxClients` limit before adding N more clients.
- * A `maxClients` of 0 means unlimited (used for legacy/trial accounts).
- */
-export async function assertClientLimit(coachId: string, adding = 1) {
+/** Active clients that count toward the cap: not archived, not a pending sign-up. */
+const countedClients = (coach: Types.ObjectId) => ({
+  role: "client",
+  "clientProfile.coach": coach,
+  "clientProfile.active": true,
+  "clientProfile.signupStatus": { $ne: "pending" },
+});
+
+/** A coach's client cap: a custom `maxClients` set by the admin, else the app default (25). */
+export function effectiveMaxClients(maxClients: number | null | undefined): number {
+  return maxClients && maxClients > 0 ? maxClients : DEFAULT_MAX_CLIENTS;
+}
+
+/** Current count vs cap for a coach. */
+export async function getClientCapacity(coachId: string) {
   await connectToDatabase();
   const coach = new Types.ObjectId(coachId);
-  const [profile, currentCount] = await Promise.all([
+  const [profile, count] = await Promise.all([
     User.findOne({ _id: coach, role: "coach" }).select("coachProfile.maxClients").lean(),
-    User.countDocuments({ role: "client", "clientProfile.coach": coach }),
+    User.countDocuments(countedClients(coach)),
   ]);
-  const maxClients = profile?.coachProfile?.maxClients ?? 0;
-  if (maxClients > 0 && currentCount + adding > maxClients) {
-    throw new ClientLimitError();
-  }
+  const max = effectiveMaxClients(profile?.coachProfile?.maxClients);
+  return { count, max, reached: count >= max };
+}
+
+/**
+ * Enforces the coach's client cap before adding N more active clients
+ * (new client, accepted sign-up, or restored from the archive).
+ */
+export async function assertClientLimit(coachId: string, adding = 1) {
+  const { count, max } = await getClientCapacity(coachId);
+  if (count + adding > max) throw new ClientLimitError(max);
 }
 
 /** List a coach's clients, scoped, with optional search + status filter. */
@@ -202,6 +220,16 @@ export async function updateClient(
   if (input.weight !== undefined) set["clientProfile.currentWeight"] = input.weight;
   if (input.goal !== undefined) set["clientProfile.goal"] = normalizeGoal(input.goal);
   if (input.active !== undefined) set["clientProfile.active"] = input.active;
+  // Re-activating an archived client takes a slot back.
+  if (input.active === true) {
+    const wasArchived = await User.exists({
+      _id: clientId,
+      role: "client",
+      "clientProfile.coach": new Types.ObjectId(coachId),
+      "clientProfile.active": false,
+    });
+    if (wasArchived) await assertClientLimit(coachId);
+  }
 
   const res = await User.updateOne(
     { _id: clientId, role: "client", "clientProfile.coach": new Types.ObjectId(coachId) },

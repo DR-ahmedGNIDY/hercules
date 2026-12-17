@@ -1,5 +1,6 @@
 "use client";
 
+import { ClientLimitNotice } from "@/components/coach/client-limit-notice";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addMonths } from "date-fns";
@@ -214,6 +215,7 @@ function ActivateDialog({
   const [packageId, setPackageId] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
 
   // The requested package may have been hidden or deleted since sign-up; it is
   // still honoured from the snapshot, so offer it as "as requested".
@@ -236,11 +238,13 @@ function ActivateDialog({
   async function save() {
     if (!request || !chosen) return;
     setError(null);
+    setLimitHit(false);
     setSaving(true);
     const res = await activateSignupAction(request.id, packageId === REQUESTED ? undefined : packageId);
     setSaving(false);
     if (!res.ok) {
-      setError(res.error);
+      if (res.code === "CLIENT_LIMIT_REACHED") setLimitHit(true);
+      else setError(res.error);
       return;
     }
     onDone();
@@ -306,6 +310,7 @@ function ActivateDialog({
           )}
 
           {error && <div role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>}
+          {limitHit && <ClientLimitNotice compact />}
         </div>
 
         <DialogFooter>

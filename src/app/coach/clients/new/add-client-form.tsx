@@ -1,5 +1,6 @@
 "use client";
 
+import { ClientLimitNotice } from "@/components/coach/client-limit-notice";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -63,7 +64,7 @@ const EMPTY: Form = {
   subscriptionMonths: "",
 };
 
-export function AddClientForm() {
+export function AddClientForm({ maxClients, initiallyReached = false }: { maxClients?: number; initiallyReached?: boolean } = {}) {
   const { t, locale, dir } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
@@ -74,7 +75,7 @@ export function AddClientForm() {
   const [error, setError] = useState<string | null>(null);
   const [creds, setCreds] = useState<null | { username: string; phone: string; password: string; code: string }>(null);
   const [copied, setCopied] = useState(false);
-  const [limitReached, setLimitReached] = useState(false);
+  const [limitReached, setLimitReached] = useState(initiallyReached);
 
   const set = (k: keyof Form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const dialCode = COUNTRIES.find((c) => c.value === form.country)?.dialCode ?? "+20";
@@ -138,19 +139,7 @@ export function AddClientForm() {
   if (limitReached) {
     return (
       <div className="mx-auto max-w-xl">
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              {L(
-                "لقد وصلت إلى الحد الأقصى المسموح به في باقتك",
-                "You've reached the maximum number of clients allowed in your plan",
-              )}
-            </p>
-            <Button asChild>
-              <Link href="/coach/subscription">{L("ترقية الاشتراك", "Upgrade subscription")}</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <ClientLimitNotice max={maxClients} />
       </div>
     );
   }

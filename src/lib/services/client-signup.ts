@@ -7,7 +7,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { nextClientCode } from "@/lib/codes";
 import { serialize } from "@/lib/serialize";
 import { createNotification } from "./notifications";
-import { findClientsByPhone, generateUsername } from "./clients";
+import { assertClientLimit, findClientsByPhone, generateUsername } from "./clients";
 import { normalizePhone } from "@/lib/phone";
 import { getPrimaryCoachId } from "./coach-account";
 import { ensureDefaultPackages, getActivePackage } from "./coaching-packages";
@@ -198,6 +198,8 @@ export async function activateSignup(
     .select("clientProfile.requestedPackage")
     .lean();
   if (!client) throw new ClientSignupError("NOT_FOUND", "الطلب غير موجود أو اتفعّل قبل كده");
+  // Accepting the request adds an active client — respect the cap.
+  await assertClientLimit(coachId);
 
   const requested = client.clientProfile?.requestedPackage;
   let months = requested?.months ?? 1;

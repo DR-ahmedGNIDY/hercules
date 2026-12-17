@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { requireCoachArea } from "@/lib/auth/session";
 import { canManageClients } from "@/lib/permissions/team";
 import { coachCanWrite } from "@/lib/permissions";
-import { getCoachSubscriptionSummary } from "@/lib/services/subscription";
+import { getClientCapacity } from "@/lib/services/clients";
 import { AddClientForm } from "./add-client-form";
 
 export default async function AddClientPage() {
@@ -12,9 +12,7 @@ export default async function AddClientPage() {
   if (!coachCanWrite(ctx.status)) {
     redirect("/coach/subscription");
   }
-  const summary = await getCoachSubscriptionSummary(ctx.coachId);
-  if (summary.maxClients > 0 && summary.clientCount >= summary.maxClients) {
-    redirect("/coach/subscription");
-  }
-  return <AddClientForm />;
+  // At the cap: show the "contact us" notice instead of the form.
+  const cap = await getClientCapacity(ctx.coachId);
+  return <AddClientForm maxClients={cap.max} initiallyReached={cap.reached} />;
 }

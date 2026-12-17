@@ -1,19 +1,15 @@
 import { requireCoachArea } from "@/lib/auth/session";
 import { canManageClients } from "@/lib/permissions/team";
 import { coachCanWrite } from "@/lib/permissions";
-import { listClients } from "@/lib/services/clients";
-import { getCoachSubscriptionSummary } from "@/lib/services/subscription";
+import { listClients, getClientCapacity } from "@/lib/services/clients";
 import { ClientsView, type ClientListItem } from "./clients-view";
 
 export const dynamic = "force-dynamic";
 
 export default async function CoachClientsPage() {
   const ctx = await requireCoachArea(canManageClients);
-  const [raw, summary] = await Promise.all([
-    listClients(ctx.coachId),
-    getCoachSubscriptionSummary(ctx.coachId),
-  ]);
-  const limitReached = summary.maxClients > 0 && summary.clientCount >= summary.maxClients;
+  const [raw, cap] = await Promise.all([listClients(ctx.coachId), getClientCapacity(ctx.coachId)]);
+  const limitReached = cap.reached;
 
   const clients: ClientListItem[] = raw.map((c) => {
     const cp = (c.clientProfile ?? {}) as Record<string, unknown>;
@@ -35,6 +31,7 @@ export default async function CoachClientsPage() {
       clients={clients}
       canWrite={coachCanWrite(ctx.status)}
       limitReached={limitReached}
+      maxClients={cap.max}
     />
   );
 }
