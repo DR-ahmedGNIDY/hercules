@@ -577,7 +577,6 @@ function ExerciseLibraryPanel({
 }) {
   const { t, locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
-  const [tab, setTab] = useState<"system" | "mine">("system");
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("all");
   const [results, setResults] = useState<ExercisePickerItem[]>([]);
@@ -595,12 +594,12 @@ function ExerciseLibraryPanel({
     if (!active) return;
     setLoading(true);
     const id = setTimeout(async () => {
-      const res = await searchExercisesAction(q, category, tab);
+      const res = await searchExercisesAction(q, category);
       if (res.ok) setResults(res.data!.items);
       setLoading(false);
     }, 300);
     return () => clearTimeout(id);
-  }, [q, category, tab, active]);
+  }, [q, category, active]);
 
   const favIds = useMemo(() => new Set(favorites.map((f) => f.id)), [favorites]);
 
@@ -613,21 +612,6 @@ function ExerciseLibraryPanel({
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-1.5">
-        {(["system", "mine"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setTab(v)}
-            className={cn(
-              "rounded-md border px-3 py-1.5 text-sm font-medium transition-colors",
-              tab === v ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-accent",
-            )}
-          >
-            {v === "system" ? L("تمارين النظام", "System exercises") : L("مكتبتي", "My library")}
-          </button>
-        ))}
-      </div>
       <div className="relative">
         <Search className="absolute top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground start-3" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.dashboard.ui.search} className="ps-9" />

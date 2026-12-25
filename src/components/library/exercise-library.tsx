@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -82,7 +81,6 @@ export function ExerciseLibrary({
   pages,
   query,
   category,
-  tab,
   canWrite,
   canEditSystem = false,
 }: {
@@ -93,8 +91,6 @@ export function ExerciseLibrary({
   pages: number;
   query: string;
   category: string;
-  /** "system" | "mine" — coach-only split between the system library and the coach's own exercises. */
-  tab?: "system" | "mine";
   canWrite: boolean;
   /** Coach only: the primary coach may also edit/delete system exercises. */
   canEditSystem?: boolean;
@@ -161,22 +157,13 @@ export function ExerciseLibrary({
         title={role === "super_admin" ? t.dashboard.adminNav.exercises : t.dashboard.coachNav.exerciseLibrary}
         description={`${total} ${locale === "ar" ? "تمرين" : "exercises"}`}
       >
-        {canWrite && (tab !== "system" || role !== "coach") && (
+        {canWrite && (
           <Button onClick={openCreate}>
             <Plus className="h-4 w-4" />
             {t.dashboard.ui.addExercise}
           </Button>
         )}
       </PageHeader>
-
-      {role === "coach" && (
-        <Tabs value={tab ?? "system"} onValueChange={(v) => pushParams({ tab: v === "mine" ? "mine" : undefined, page: "1" })} className="mb-4">
-          <TabsList>
-            <TabsTrigger value="system">{L("تمارين النظام", "System exercises")}</TabsTrigger>
-            <TabsTrigger value="mine">{L("مكتبتي", "My library")}</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      )}
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -394,6 +381,7 @@ function ExerciseFormDialog({
       : await createExerciseAction(payload);
     setSaving(false);
     if (res.ok) onSaved();
+    else window.alert(t.common.errorDescription);
   }
 
   const ta = "flex min-h-[64px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

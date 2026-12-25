@@ -75,7 +75,7 @@ export function IntakeField({
           maxLength={1000}
           aria-invalid={!!error}
           inputMode={q.id === "email" ? "email" : undefined}
-          dir={q.id === "email" || q.id === "nationalId" ? "ltr" : undefined}
+          dir={q.id === "email" ? "ltr" : undefined}
           placeholder={q.placeholder?.[locale]}
           onChange={(e) => set(q.id, e.target.value)}
         />

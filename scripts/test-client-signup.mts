@@ -192,6 +192,7 @@ try {
   check("period question is asked of women only", cleaned.answers.cycle === "yes" && !cleanIntake({ ...full, gender: "male" }).answers.cycle && !cleanIntake({ ...full, gender: "male" }).answers.cycle_note);
   check("impossible, too young or future birth dates are rejected", ["1998-02-31", "2099-01-01", String(new Date().getFullYear() - 3) + "-01-01", "x"].every((b) => cleanIntake({ ...full, birthDate: b }).missing.includes("birthDate")));
   check("age counts the birthday", ageFrom("2000-06-15", new Date(2026, 5, 14)) === 25 && ageFrom("2000-06-15", new Date(2026, 5, 15)) === 26);
+  check("removed questions are no longer stored", ["nationalId", "firstContact", "goal2", "goal3"].every((k) => !(k in cleanIntake({ ...full, [k]: "2020-01-01" }).answers)));
   const ids = INTAKE_CHAPTERS.flatMap((c) => c.questions.map((q) => q.id));
   check("question ids are unique", new Set(ids).size === ids.length);
 

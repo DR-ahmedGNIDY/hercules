@@ -1,10 +1,19 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { auth, signOut } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { homePathForRole } from "@/lib/permissions";
 import type { UserRole } from "@/lib/constants";
 import type { TeamPermissionContext } from "@/lib/permissions/team";
 import type { CoachAreaCtx } from "@/lib/actions/guards";
+
+/** The account is gone or suspended, or its sessions were invalidated. Throws if the DB is unreachable. */
+export async function isSessionRevoked(user: { id: string; sessionVersion?: number }): Promise<boolean> {
+  const { connectToDatabase } = await import("@/lib/db");
+  const { User } = await import("@/models/User");
+  await connectToDatabase();
+  const fresh = await User.findById(user.id).select("status sessionVersion").lean();
+  return !fresh || fresh.status === "suspended" || (fresh.sessionVersion ?? 0) !== (user.sessionVersion ?? 0);
+}
 
 /**
  * Require any authenticated session, else redirect to /login.
@@ -22,29 +31,10 @@ export const requireSession = cache(async function requireSession() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  try {
-    const { connectToDatabase } = await import("@/lib/db");
-    const { User } = await import("@/models/User");
-    await connectToDatabase();
-    const fresh = await User.findById(session.user.id)
-      .select("status sessionVersion")
-      .lean();
-
-    const tokenVersion = session.user.sessionVersion ?? 0;
-    if (
-      !fresh ||
-      fresh.status === "suspended" ||
-      (fresh.sessionVersion ?? 0) !== tokenVersion
-    ) {
-      await signOut({ redirect: false }).catch(() => {});
-      redirect("/login");
-    }
-  } catch (err) {
-    // `redirect()` throws a NEXT_REDIRECT control-flow error — re-throw it so
-    // the redirect actually happens; swallow only genuine DB errors.
-    if (err && typeof err === "object" && "digest" in err) throw err;
-    // DB unreachable: fail open (the JWT was still cryptographically valid).
-  }
+  // DB unreachable: fail open (the JWT was still cryptographically valid).
+  const revoked = await isSessionRevoked(session.user).catch(() => false);
+  // Not /login directly: the cookie has to be cleared first, see that route.
+  if (revoked) redirect("/api/session/expired");
 
   return session;
 });

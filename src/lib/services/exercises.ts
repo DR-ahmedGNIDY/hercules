@@ -19,17 +19,13 @@ function escapeRegex(s: string) {
 export interface ListOpts {
   query?: string;
   category?: string;
-  /** "system" = only system exercises, "mine" = only this coach's own custom exercises (coach scope only). */
-  visibility?: "all" | "system" | "mine";
   page?: number;
   limit?: number;
 }
 
 /** Visibility: coach sees system + their own custom; admin sees system only. */
-function visibilityFilter(scope: ExerciseScope, visibility?: "all" | "system" | "mine") {
+function visibilityFilter(scope: ExerciseScope) {
   if (scope.role === "coach") {
-    if (visibility === "system") return { isSystemExercise: true };
-    if (visibility === "mine") return { createdByCoach: new Types.ObjectId(scope.coachId) };
     return {
       $or: [
         { isSystemExercise: true },
@@ -78,7 +74,7 @@ async function queryExercises(scope: ExerciseScope, opts: ListOpts) {
   const page = Math.max(1, opts.page ?? 1);
   const limit = Math.min(60, Math.max(1, opts.limit ?? 24));
 
-  const and: Record<string, unknown>[] = [visibilityFilter(scope, opts.visibility)];
+  const and: Record<string, unknown>[] = [visibilityFilter(scope)];
   if (opts.category === HOME_FILTER) and.push({ isHomeFriendly: true });
   else if (opts.category && opts.category !== "all") and.push({ category: opts.category });
   if (opts.query?.trim()) {
@@ -138,7 +134,8 @@ export async function getExercise(id: string, scope: ExerciseScope) {
 
 export async function createExercise(scope: ExerciseScope, data: ExerciseData) {
   await connectToDatabase();
-  const isSystem = scope.role === "super_admin";
+  // The site's own coach adds straight to the shared library.
+  const isSystem = scope.role === "super_admin" || (await coachCanEditSystemExercises(scope.coachId));
   const doc = await Exercise.create({
     nameAr: data.nameAr,
     nameEn: data.nameEn,

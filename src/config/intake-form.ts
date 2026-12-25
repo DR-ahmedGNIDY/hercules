@@ -104,8 +104,6 @@ export const INTAKE_CHAPTERS: IntakeChapter[] = [
         label: { ar: "المدينة / العنوان بالكامل", en: "City / full address" },
       },
       { id: "email", type: "text", label: { ar: "البريد الإلكتروني", en: "Email address" }, placeholder: { ar: "name@example.com", en: "name@example.com" } },
-      { id: "nationalId", type: "text", label: { ar: "رقم الهوية الشخصية", en: "National ID number" } },
-      { id: "firstContact", type: "date", label: { ar: "تاريخ أول تواصل بينا", en: "Date we first got in touch" } },
       {
         id: "referral",
         type: "choice",
@@ -143,11 +141,9 @@ export const INTAKE_CHAPTERS: IntakeChapter[] = [
         id: "goal1",
         type: "text",
         required: true,
-        label: { ar: "أول هدف عايز تحققه معايا", en: "First goal you want to reach with me" },
+        label: { ar: "إيه اللي عايز تحققه معايا؟", en: "What do you want to achieve with me?" },
         placeholder: { ar: "مثلاً: أنزل ١٠ كيلو قبل الصيف", en: "e.g. lose 10 kg before summer" },
       },
-      { id: "goal2", type: "text", label: { ar: "تاني هدف", en: "Second goal" } },
-      { id: "goal3", type: "text", label: { ar: "تالت هدف", en: "Third goal" } },
     ],
   },
   {

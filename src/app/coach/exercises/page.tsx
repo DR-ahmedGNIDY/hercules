@@ -9,15 +9,14 @@ export const dynamic = "force-dynamic";
 export default async function CoachExercisesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; page?: string; tab?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
 }) {
   const ctx = await requireCoachArea(canAccessExercises);
   const sp = await searchParams;
-  const tab = sp.tab === "mine" ? "mine" : "system";
   const [res, canEditSystem] = await Promise.all([
     listExercises(
       { role: "coach", coachId: ctx.coachId },
-      { query: sp.q, category: sp.category, visibility: tab, page: Number(sp.page) || 1 },
+      { query: sp.q, category: sp.category, page: Number(sp.page) || 1 },
     ),
     coachCanEditSystemExercises(ctx.coachId),
   ]);
@@ -30,7 +29,6 @@ export default async function CoachExercisesPage({
       pages={res.pages}
       query={sp.q ?? ""}
       category={sp.category ?? "all"}
-      tab={tab}
       canWrite={coachCanWrite(ctx.status)}
       canEditSystem={canEditSystem}
     />

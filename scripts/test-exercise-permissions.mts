@@ -45,7 +45,11 @@ try {
 
   const sys1 = await ex.createExercise(admin, data("System 1"));
   const sys2 = await ex.createExercise(admin, data("System 2"));
-  const mineA = await ex.createExercise(coachA, data("Mine A"));
+  const addedByA = await ex.createExercise(coachA, data("Added by A"));
+  const mineB = await ex.createExercise(coachB, data("Mine B"));
+  const added = await ex.getExercise(addedByA, admin);
+  check("what the primary coach adds goes to the shared library", added?.isSystemExercise === true && !added.createdByCoach);
+  check("another coach's exercise stays their own", (await ex.getExercise(mineB, admin)) === null && (await ex.getExercise(mineB, coachB))?.isSystemExercise === false);
 
   // The first coach account becomes the primary coach automatically.
   check("first coach is the primary coach", (await coachSvc.getPrimaryCoachId()) === A);
@@ -60,12 +64,13 @@ try {
   check("the edit is saved and it stays a system exercise", (await ex.getExercise(sys1, admin))?.nameEn === "Edited");
   check("primary coach can delete a system exercise", await ex.deleteExercise(sys2, coachA));
   check("the deleted exercise is gone", (await ex.getExercise(sys2, admin)) === null);
-  check("primary coach can still edit their own exercise", await ex.updateExercise(mineA, coachA, data("Mine A2")));
+  check("primary coach can edit an exercise they added", await ex.updateExercise(addedByA, coachA, data("Added by A2")));
+  check("other coach can edit their own exercise", await ex.updateExercise(mineB, coachB, data("Mine B2")));
 
   check("other coach cannot edit a system exercise", await forbidden(() => ex.updateExercise(sys1, coachB, data("x"))));
   check("other coach cannot delete a system exercise", await forbidden(() => ex.deleteExercise(sys1, coachB)));
-  check("other coach cannot delete the primary coach's exercise", await forbidden(() => ex.deleteExercise(mineA, coachB)));
-  check("admin still cannot edit a coach's own exercise", await forbidden(() => ex.updateExercise(mineA, admin, data("x"))));
+  check("other coach cannot delete the primary coach's exercise", await forbidden(() => ex.deleteExercise(addedByA, coachB)));
+  check("admin still cannot edit a coach's own exercise", await forbidden(() => ex.updateExercise(mineB, admin, data("x"))));
   check("missing exercise returns false", (await ex.deleteExercise(new mongoose.Types.ObjectId().toString(), coachA)) === false);
 } finally {
   await mongoose.disconnect();

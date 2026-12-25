@@ -351,7 +351,6 @@ function ExercisePickerInline({
 }) {
   const { locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
-  const [tab, setTab] = useState<"system" | "mine">("system");
   const [q, setQ] = useState("");
   const [results, setResults] = useState<ExercisePickerItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -359,30 +358,15 @@ function ExercisePickerInline({
   useEffect(() => {
     setLoading(true);
     const id = setTimeout(async () => {
-      const res = await searchExercisesAction(q, "all", tab);
+      const res = await searchExercisesAction(q, "all");
       if (res.ok) setResults(res.data!.items);
       setLoading(false);
     }, 300);
     return () => clearTimeout(id);
-  }, [q, tab]);
+  }, [q]);
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-1.5">
-        {(["system", "mine"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setTab(v)}
-            className={cn(
-              "rounded-md border px-3 py-1.5 text-sm font-medium transition-colors",
-              tab === v ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-accent",
-            )}
-          >
-            {v === "system" ? L("تمارين النظام", "System exercises") : L("مكتبتي", "My library")}
-          </button>
-        ))}
-      </div>
       <div className="relative">
         <Search className="absolute top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground start-3" />
         <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={L("بحث عن تمرين...", "Search exercises...")} className="ps-9" />
