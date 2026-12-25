@@ -120,6 +120,11 @@ export interface IClientProfile {
    */
   signupStatus?: "pending" | "approved";
   signupAt?: Date;
+  /**
+   * New-client questionnaire. "pending" = self-registered and still has to
+   * fill it in; "done" = sent. Absent for clients who were never asked.
+   */
+  intakeStatus?: "pending" | "done";
   /** Snapshot of the package the client chose (kept even if the package is later edited or deleted). */
   requestedPackage?: {
     packageId?: Types.ObjectId;
@@ -270,6 +275,7 @@ const ClientProfileSchema = new Schema<IClientProfile>(
     active: { type: Boolean, default: true },
     signupStatus: { type: String, enum: ["pending", "approved"] },
     signupAt: { type: Date },
+    intakeStatus: { type: String, enum: ["pending", "done"] },
     requestedPackage: {
       type: new Schema(
         {

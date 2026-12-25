@@ -63,6 +63,8 @@ import {
 import { useI18n } from "@/components/providers/i18n-provider";
 import { ProgressCompare } from "@/components/progress/progress-compare";
 import { CoachRemindersTab, type AdherenceDay } from "@/components/reminders/coach-reminders-tab";
+import { IntakeAnswers } from "@/components/intake/intake-answers";
+import type { IntakeAnswers as Answers } from "@/config/intake-form";
 import type { ReminderDTO } from "@/lib/services/reminders";
 import { GOAL_LABELS, label, EXERCISE_CHANGE_QUICK_REASON_LABELS, REQUEST_STATUS_LABELS } from "@/lib/i18n/labels";
 import { updateClientAction, deleteClientAction, resetClientPasswordAction } from "@/lib/actions/clients";
@@ -162,6 +164,7 @@ export function ClientProfileView({
   history,
   reminders,
   adherence,
+  intake,
   canWrite,
   canAccessWorkout,
   canAccessNutrition,
@@ -176,6 +179,8 @@ export function ClientProfileView({
   history: Measurement[];
   reminders: ReminderDTO[];
   adherence: AdherenceDay[];
+  /** Null when the client never filled in the questionnaire. */
+  intake: Answers | null;
   canWrite: boolean;
   canAccessWorkout: boolean;
   canAccessNutrition: boolean;
@@ -403,6 +408,9 @@ export function ClientProfileView({
           )}
           {canAccessNutrition && (
             <TabsTrigger value="nutrition" className="shrink-0">{t.dashboard.coachNav.nutrition}</TabsTrigger>
+          )}
+          {intake && (
+            <TabsTrigger value="intake" className="shrink-0">{L("الاستمارة", "Questionnaire")}</TabsTrigger>
           )}
           <TabsTrigger value="progress" className="shrink-0">{t.dashboard.coachNav.progress}</TabsTrigger>
           <TabsTrigger value="reminders" className="shrink-0">{L("التذكيرات", "Reminders")}</TabsTrigger>
@@ -695,6 +703,12 @@ export function ClientProfileView({
             </div>
           )}
         </TabsContent>
+
+        {intake && (
+          <TabsContent value="intake">
+            <IntakeAnswers answers={intake} />
+          </TabsContent>
+        )}
 
         <TabsContent value="reminders">
           <CoachRemindersTab clientId={client.id} reminders={reminders} adherence={adherence} canWrite={canWrite} />

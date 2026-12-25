@@ -52,14 +52,8 @@ export async function registerClient(input: ClientRegisterInput): Promise<Regist
   try {
     const { clientId } = await registerClientAccount({
       name: data.name,
-      email: data.email || undefined,
       phone: data.phone,
       password: data.password,
-      gender: data.gender,
-      age: data.age,
-      height: data.height,
-      weight: data.weight,
-      goal: data.goal,
       packageId: data.packageId,
     });
     if (limitIp) recordRateLimitHit(RATE_LIMITS.register, ip);
@@ -89,7 +83,6 @@ export async function registerClient(input: ClientRegisterInput): Promise<Regist
       type: "AUTH_ERROR",
       message: error.message,
       stack: error.stack,
-      email: data.email || undefined,
       route: "/register",
       action: "registerClient",
     });

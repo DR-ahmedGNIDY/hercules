@@ -8,6 +8,8 @@ import { BrandProvider } from "@/components/providers/brand-provider";
 import type { NotificationItem } from "@/components/dashboard/notifications-menu";
 import { getSignupState } from "@/lib/services/client-signup";
 import { PendingActivation } from "@/components/client/pending-activation";
+import { getMyIntake } from "@/lib/services/intake";
+import { IntakeForm } from "@/components/intake/intake-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const session = await requireRole("client");
@@ -27,6 +29,11 @@ export default async function ClientLayout({
   // Self-registered and not yet activated: show the payment / waiting screen
   // instead of the app, on every /client route.
   const signup = await getSignupState(session.user.id);
+  // The questionnaire comes first, right after sign-up.
+  if (signup?.needsIntake) {
+    const draft = await getMyIntake(session.user.id);
+    return <IntakeForm name={signup.name} initialAnswers={draft?.answers ?? {}} initialStep={draft?.step ?? 0} />;
+  }
   if (signup?.pending) {
     return <PendingActivation name={signup.name} phone={signup.phone} pkg={signup.package} />;
   }

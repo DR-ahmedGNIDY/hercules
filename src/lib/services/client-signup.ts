@@ -39,11 +39,12 @@ export interface ClientSignupInput {
   /** Also the client's sign-in identifier. */
   phone: string;
   password: string;
-  gender: Gender;
+  // Normally filled in by the questionnaire that follows the sign-up.
+  gender?: Gender;
   age?: number;
-  height: number;
-  weight: number;
-  goal: ClientGoal;
+  height?: number;
+  weight?: number;
+  goal?: ClientGoal;
   packageId: string;
 }
 
@@ -92,6 +93,7 @@ export async function registerClientAccount(input: ClientSignupInput): Promise<{
       subscriptionEndDate: null,
       signupStatus: "pending",
       signupAt: new Date(),
+      intakeStatus: "pending",
       requestedPackage: {
         packageId: new Types.ObjectId(pkg.id),
         name: pkg.name,
@@ -130,6 +132,8 @@ export async function registerClientAccount(input: ClientSignupInput): Promise<{
 
 export interface SignupState {
   pending: boolean;
+  /** Still has to fill in the questionnaire. */
+  needsIntake: boolean;
   phone: string;
   name: string;
   package: { name: { ar: string; en: string }; price: number; months: number } | null;
@@ -140,12 +144,13 @@ export async function getSignupState(clientId: string): Promise<SignupState | nu
   await connectToDatabase();
   if (!Types.ObjectId.isValid(clientId)) return null;
   const client = await User.findOne({ _id: clientId, role: "client" })
-    .select("name phone clientProfile.signupStatus clientProfile.requestedPackage")
+    .select("name phone clientProfile.signupStatus clientProfile.intakeStatus clientProfile.requestedPackage")
     .lean();
   if (!client) return null;
   const pkg = client.clientProfile?.requestedPackage;
   return {
     pending: client.clientProfile?.signupStatus === "pending",
+    needsIntake: client.clientProfile?.intakeStatus === "pending",
     phone: client.phone ?? "",
     name: client.name,
     package: pkg

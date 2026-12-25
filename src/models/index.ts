@@ -29,6 +29,7 @@ export { CoachingPackage } from "./CoachingPackage";
 export { Counter } from "./Counter";
 export { SubscriptionFreezeHistory } from "./SubscriptionFreezeHistory";
 export { Reminder, HabitLog } from "./Reminder";
+export { ClientIntake } from "./ClientIntake";
 
 export type { IUser, ICoachProfile, IClientProfile, IMedia } from "./User";
 export type { IPlan } from "./Plan";

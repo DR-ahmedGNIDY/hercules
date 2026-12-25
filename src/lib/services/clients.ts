@@ -9,6 +9,8 @@ import { NutritionPlan } from "@/models/NutritionPlan";
 import { WorkoutLog } from "@/models/WorkoutLog";
 import { ProgressEntry } from "@/models/ProgressEntry";
 import { CheckinResponse } from "@/models/Checkin";
+import { ClientIntake } from "@/models/ClientIntake";
+import { HabitLog, Reminder } from "@/models/Reminder";
 import { Conversation, Message } from "@/models/Message";
 import { PasswordResetLog } from "@/models/PasswordResetLog";
 import { hashPassword } from "@/lib/auth/password";
@@ -269,6 +271,9 @@ export async function deleteClient(coachId: string, clientId: string) {
     WorkoutLog.deleteMany({ client: cid }),
     ProgressEntry.deleteMany({ client: cid }),
     CheckinResponse.deleteMany({ client: cid }),
+    ClientIntake.deleteMany({ client: cid }),
+    Reminder.deleteMany({ client: cid }),
+    HabitLog.deleteMany({ client: cid }),
     Message.deleteMany({ conversation: { $in: convoIds } }),
     Conversation.deleteMany({ client: cid }),
     User.deleteOne({ _id: cid }),

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, Crown, ExternalLink, EyeOff, Globe, Loader2, Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Crown, ExternalLink, Eye, EyeOff, Globe, Loader2, Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,7 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { deletePackageAction, movePackageAction, savePackageAction, savePricingTextAction } from "@/lib/actions/client-signup";
+import { deletePackageAction, movePackageAction, savePackageAction, savePricingTextAction, setPackageActiveAction } from "@/lib/actions/client-signup";
 import { cn, formatNumber } from "@/lib/utils";
 import type { PackageDTO } from "@/lib/services/coaching-packages";
 import type { PricingTextDTO } from "@/lib/services/site-content";
@@ -93,6 +93,18 @@ export function PackagesView({
       )}
 
       {siteText && <SiteSectionCard initial={siteText} canWrite={canWrite} />}
+
+      {packages.some((p) => !p.isActive) && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-2xl bg-warning/10 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+          <p>
+            {L(
+              "فيه باقات مخفية: العملاء مش شايفينها في الموقع ولا وهما بيعملوا حساب. دوس «إظهار» على الباقة عشان تظهر.",
+              "Some packages are hidden: clients can't see them on the site or while signing up. Press Show on a package to bring it back.",
+            )}
+          </p>
+        </div>
+      )}
 
       {packages.length === 0 ? (
         <EmptyState
@@ -170,6 +182,15 @@ export function PackagesView({
                     <ArrowDown className="h-4 w-4" />
                   </Button>
                   <div className="ms-auto flex items-center gap-1">
+                    <Button
+                      variant={p.isActive ? "ghost" : "default"}
+                      size="sm"
+                      disabled={!canWrite || isPending}
+                      onClick={() => run(() => setPackageActiveAction(p.id, !p.isActive))}
+                    >
+                      {p.isActive ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {p.isActive ? L("إخفاء", "Hide") : L("إظهار", "Show")}
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"

@@ -4,6 +4,7 @@ import { canManageClients, canAccessWorkout, canAccessNutrition } from "@/lib/pe
 import { coachCanWrite } from "@/lib/permissions";
 import { getClient } from "@/lib/services/clients";
 import { getProgressHistory, toWeightSeries } from "@/lib/services/progress";
+import { getSubmittedIntakes } from "@/lib/services/intake";
 import { listClientReminders, getAdherence } from "@/lib/services/reminders";
 import { getActiveProgram } from "@/lib/services/programs";
 import { getActivePlan } from "@/lib/services/nutrition-plans";
@@ -70,7 +71,11 @@ export default async function ClientProfilePage({
     notes: r.notes ?? "",
   }));
 
-  const [reminders, adherence] = await Promise.all([listClientReminders(id), getAdherence(id, 7)]);
+  const [reminders, adherence, intakes] = await Promise.all([
+    listClientReminders(id),
+    getAdherence(id, 7),
+    getSubmittedIntakes(ctx.coachId, [id]),
+  ]);
 
   const history = (await getProgressHistory(id)) as unknown as {
     date: string;
@@ -135,6 +140,7 @@ export default async function ClientProfilePage({
       history={history}
       reminders={reminders}
       adherence={adherence}
+      intake={intakes[id]?.answers ?? null}
       canWrite={coachCanWrite(ctx.status)}
       canAccessWorkout={userCanAccessWorkout}
       canAccessNutrition={userCanAccessNutrition}

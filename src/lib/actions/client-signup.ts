@@ -10,6 +10,7 @@ import {
   createPackage,
   deletePackage,
   movePackage,
+  setPackageActive,
   updatePackage,
 } from "@/lib/services/coaching-packages";
 import { packageSchema, type PackageFormInput } from "@/lib/validations/client-signup";
@@ -93,6 +94,15 @@ export async function savePackageAction(
     }
     revalidatePackages();
     return ok({ id: id! });
+  });
+}
+
+export async function setPackageActiveAction(packageId: string, isActive: boolean): Promise<ActionResult> {
+  return runAction(async () => {
+    const ctx = await getCoachAreaWriteCtxFor(canManageSubscriptions);
+    if (!(await setPackageActive(ctx.coachId, packageId, Boolean(isActive)))) return fail("الباقة غير موجودة", "NOT_FOUND");
+    revalidatePackages();
+    return ok();
   });
 }
 

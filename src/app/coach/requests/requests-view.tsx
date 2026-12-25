@@ -4,7 +4,7 @@ import { ClientLimitNotice } from "@/components/coach/client-limit-notice";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addMonths } from "date-fns";
-import { CheckCircle2, Inbox, Loader2, MessageCircle, Trash2 } from "lucide-react";
+import { CheckCircle2, ClipboardList, Hourglass, Inbox, Loader2, MessageCircle, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { IntakeAnswers } from "@/components/intake/intake-answers";
+import type { IntakeAnswers as Answers } from "@/config/intake-form";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { activateSignupAction, rejectSignupAction } from "@/lib/actions/client-signup";
 import { GENDER_LABELS, GOAL_LABELS } from "@/lib/i18n/labels";
@@ -45,6 +47,9 @@ export interface SignupRequestRow {
   height?: number;
   weight?: number;
   goal?: ClientGoal;
+  /** Signed up but still filling in the questionnaire. */
+  intakePending: boolean;
+  intake: Answers | null;
   requestedAt: string;
   package: { id: string; name: { ar: string; en: string }; price: number; months: number } | null;
 }
@@ -62,6 +67,7 @@ export function RequestsView({
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const router = useRouter();
   const [activating, setActivating] = useState<SignupRequestRow | null>(null);
+  const [reading, setReading] = useState<SignupRequestRow | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -153,6 +159,20 @@ export function RequestsView({
                     </div>
                   )}
 
+                  {r.intake ? (
+                    <Button variant="secondary" className="w-full" onClick={() => setReading(r)}>
+                      <ClipboardList className="h-4 w-4" />
+                      {L("شوف الاستمارة", "Read the questionnaire")}
+                    </Button>
+                  ) : (
+                    r.intakePending && (
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Hourglass className="h-4 w-4" />
+                        {L("لسه ما كمّلش الاستمارة", "Hasn't finished the questionnaire yet")}
+                      </p>
+                    )
+                  )}
+
                   <div className="flex flex-wrap items-center gap-2">
                     {waPhone && (
                       <Button asChild variant="outline" size="sm">
@@ -185,6 +205,16 @@ export function RequestsView({
           })}
         </div>
       )}
+
+      <Dialog open={!!reading} onOpenChange={(open) => !open && setReading(null)}>
+        <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{L("استمارة", "Questionnaire")} — {reading?.name}</DialogTitle>
+            <DialogDescription>{L("إجابات العميل وقت التسجيل.", "The client's answers at sign-up.")}</DialogDescription>
+          </DialogHeader>
+          {reading?.intake && <IntakeAnswers answers={reading.intake} />}
+        </DialogContent>
+      </Dialog>
 
       <ActivateDialog
         request={activating}

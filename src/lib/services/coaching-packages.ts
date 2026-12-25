@@ -146,6 +146,17 @@ export async function updatePackage(coachId: string, packageId: string, input: P
   return res.matchedCount > 0;
 }
 
+/** Shows or hides a package from clients without touching its details. */
+export async function setPackageActive(coachId: string, packageId: string, isActive: boolean): Promise<boolean> {
+  await connectToDatabase();
+  if (!Types.ObjectId.isValid(packageId)) return false;
+  const res = await CoachingPackage.updateOne(
+    { _id: packageId, coach: new Types.ObjectId(coachId) },
+    { $set: { isActive } },
+  );
+  return res.matchedCount > 0;
+}
+
 export async function deletePackage(coachId: string, packageId: string): Promise<boolean> {
   await connectToDatabase();
   if (!Types.ObjectId.isValid(packageId)) return false;
