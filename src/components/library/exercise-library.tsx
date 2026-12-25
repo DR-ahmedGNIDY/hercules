@@ -428,7 +428,7 @@ function ExerciseFormDialog({
                 />
               </div>
               <div className="flex flex-1 flex-wrap items-center gap-2">
-                <CloudinaryUpload kind="exercises" label={L("رفع صورة", "Upload image")} onUploaded={(url) => set("imageUrlStart")(url)} />
+                <CloudinaryUpload kind="exercises" label={L("رفع صورة", "Upload image")} onUploaded={(url) => setF((s) => ({ ...s, imageUrlStart: url, imageUrlEnd: "" }))} />
                 <CloudinaryUpload kind="exercises" resourceType="video" label={L("رفع فيديو", "Upload video")} onUploaded={(url) => set("videoUrl")(url)} />
                 <Button
                   type="button"
@@ -456,20 +456,6 @@ function ExerciseFormDialog({
             <div className="flex gap-2">
               <Input dir="ltr" value={f.videoUrl} onChange={(e) => set("videoUrl")(e.target.value)} placeholder={L("رابط الفيديو", "Video URL")} />
               <CloudinaryUpload kind="exercises" resourceType="video" iconOnly onUploaded={(url) => set("videoUrl")(url)} />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>{L("صورة بداية الحركة", "Movement start photo")}</Label>
-            <div className="flex gap-2">
-              <Input dir="ltr" value={f.imageUrlStart} onChange={(e) => set("imageUrlStart")(e.target.value)} placeholder={L("رابط الصورة", "Image URL")} />
-              <CloudinaryUpload kind="exercises" iconOnly onUploaded={(url) => set("imageUrlStart")(url)} />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>{L("صورة نهاية الحركة", "Movement end photo")}</Label>
-            <div className="flex gap-2">
-              <Input dir="ltr" value={f.imageUrlEnd} onChange={(e) => set("imageUrlEnd")(e.target.value)} placeholder={L("رابط الصورة", "Image URL")} />
-              <CloudinaryUpload kind="exercises" iconOnly onUploaded={(url) => set("imageUrlEnd")(url)} />
             </div>
           </div>
         </div>
