@@ -83,3 +83,4 @@ mobile/android/keystore.properties
 *credentials*.env
 *.env
 !.env.example
+*.aab
