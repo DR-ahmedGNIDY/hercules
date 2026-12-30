@@ -58,6 +58,10 @@ export function SiteFooter({ social }: { social?: SocialLinks }) {
         <div className="container py-5 text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {locale === "ar" ? BRAND.nameAr : BRAND.name} ·{" "}
           {L("جميع الحقوق محفوظة", "All rights reserved")}
+          <div className="mt-2 flex justify-center gap-5">
+            <Link href="/privacy" className="py-1 hover:text-foreground">{L("سياسة الخصوصية", "Privacy policy")}</Link>
+            <Link href="/delete-account" className="py-1 hover:text-foreground">{L("حذف الحساب", "Delete account")}</Link>
+          </div>
         </div>
       </div>
     </footer>

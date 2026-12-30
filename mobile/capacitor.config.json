@@ -1,14 +1,14 @@
 {
-  "appId": "com.hercules.app",
+  "appId": "com.fitxnet.hercules",
   "appName": "HERCULES",
   "webDir": "www",
   "server": {
-    "url": "https://hercules.vercel.app/login",
+    "url": "https://hercules.fitxnet.com/login",
     "androidScheme": "https",
     "errorPath": "offline.html"
   },
   "android": {
-    "appendUserAgent": "HerculesApp/1.1",
+    "appendUserAgent": "HerculesApp/1.2",
     "backgroundColor": "#050505",
     "allowMixedContent": false
   },

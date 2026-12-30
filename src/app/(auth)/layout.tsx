@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/brand/language-switcher";
@@ -39,6 +40,9 @@ export default async function AuthLayout({
         <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8 lg:py-12">
           {children}
         </main>
+        <footer className="pb-6 text-center text-xs text-muted-foreground">
+          <Link href="/privacy" className="inline-block p-2 hover:text-foreground">Privacy policy · سياسة الخصوصية</Link>
+        </footer>
       </div>
     </div>
   );

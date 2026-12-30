@@ -377,6 +377,13 @@ export function RegisterForm({
               {L("اعمل الحساب وكمّل للاستمارة", "Create account and continue")}
               {!busy && <Next className="h-4 w-4" />}
             </Button>
+            <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+              {L("بإنشاء الحساب إنت موافق إننا نستخدم بياناتك، ومنها بياناتك الصحية، حسب ", "By creating an account you agree to our use of your data, including health data, as described in the ")}
+              <Link href="/privacy" target="_blank" className="text-primary underline underline-offset-4">
+                {L("سياسة الخصوصية", "privacy policy")}
+              </Link>
+              .
+            </p>
           </div>
         )}
       </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -16,6 +17,7 @@ import {
   LogOut,
   Moon,
   Target,
+  Trash2,
   UserRound,
   Utensils,
   type LucideIcon,
@@ -363,6 +365,11 @@ function TopActions({ className }: { className?: string }) {
       <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => signOut({ redirectTo: "/" })}>
         <LogOut className="h-4 w-4" />
         {locale === "ar" ? "خروج" : "Sign out"}
+      </Button>
+      <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
+        <Link href="/delete-account" aria-label={locale === "ar" ? "حذف الحساب" : "Delete account"} title={locale === "ar" ? "حذف الحساب" : "Delete account"}>
+          <Trash2 className="h-4 w-4" />
+        </Link>
       </Button>
     </div>
   );

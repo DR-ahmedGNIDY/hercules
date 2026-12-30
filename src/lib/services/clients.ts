@@ -4,14 +4,6 @@ import { PhoneTakenError, normalizePhone, phoneTail, phoneTailRegex } from "@/li
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/models/User";
-import { ClientProgram } from "@/models/ClientProgram";
-import { NutritionPlan } from "@/models/NutritionPlan";
-import { WorkoutLog } from "@/models/WorkoutLog";
-import { ProgressEntry } from "@/models/ProgressEntry";
-import { CheckinResponse } from "@/models/Checkin";
-import { ClientIntake } from "@/models/ClientIntake";
-import { HabitLog, Reminder } from "@/models/Reminder";
-import { Conversation, Message } from "@/models/Message";
 import { PasswordResetLog } from "@/models/PasswordResetLog";
 import { hashPassword } from "@/lib/auth/password";
 import { nextClientCode } from "@/lib/codes";
@@ -19,6 +11,7 @@ import { secureRandomString } from "@/lib/security/secure-random";
 import { safeSearchRegex } from "@/lib/security/escape-regex";
 import { serialize } from "@/lib/serialize";
 import { createNotification } from "./notifications";
+import { purgeClient } from "./client-deletion";
 import { normalizeGoal } from "@/lib/utils/goals";
 import type {
   ClientCreateData,
@@ -261,23 +254,7 @@ export async function deleteClient(coachId: string, clientId: string) {
   });
   if (!owned) return false;
 
-  const cid = new Types.ObjectId(clientId);
-  const conversations = await Conversation.find({ client: cid }).select("_id").lean();
-  const convoIds = conversations.map((c) => c._id);
-
-  await Promise.all([
-    ClientProgram.deleteMany({ client: cid, coach }),
-    NutritionPlan.deleteMany({ client: cid, coach }),
-    WorkoutLog.deleteMany({ client: cid }),
-    ProgressEntry.deleteMany({ client: cid }),
-    CheckinResponse.deleteMany({ client: cid }),
-    ClientIntake.deleteMany({ client: cid }),
-    Reminder.deleteMany({ client: cid }),
-    HabitLog.deleteMany({ client: cid }),
-    Message.deleteMany({ conversation: { $in: convoIds } }),
-    Conversation.deleteMany({ client: cid }),
-    User.deleteOne({ _id: cid }),
-  ]);
+  await purgeClient(clientId);
   return true;
 }
 

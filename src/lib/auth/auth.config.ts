@@ -43,8 +43,9 @@ export const authConfig = {
       // Android app: no marketing pages. Anything outside the dashboards
       // (/, /register, ...) goes to the user's home, or to /login when signed out.
       const inApp = (request.headers.get("user-agent") ?? "").includes(APP_USER_AGENT);
+      const isLegal = pathname === "/privacy" || pathname === "/delete-account"; // Google Play needs both reachable in the app
       const isAsset = /\.[a-z0-9]+$/i.test(pathname); // images, sw.js, manifest, ...
-      if (inApp && !isProtected && !isAsset && !pathname.startsWith("/api/")) {
+      if (inApp && !isProtected && !isAsset && !isLegal && !pathname.startsWith("/api/")) {
         const target = user ? homePathForRole(user.role) : "/login";
         if (pathname !== target) return Response.redirect(new URL(target, request.nextUrl));
         return true;

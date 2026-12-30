@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Check, Copy, LogOut, MessageCircle, RefreshCw } from "lucide-react";
@@ -195,6 +196,9 @@ export function PendingActivation({
           <Button type="button" variant="ghost" size="sm" onClick={() => signOut({ redirectTo: "/" })}>
             <LogOut className="h-4 w-4" />
             {L("تسجيل الخروج", "Sign out")}
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
+            <Link href="/delete-account">{L("حذف الحساب", "Delete account")}</Link>
           </Button>
         </div>
       </main>

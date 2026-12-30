@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Save, User, Palette, Loader2, Trophy, Dumbbell, Activity, Clock, Weight, KeyRound } from "lucide-react";
+import Link from "next/link";
+import { Save, User, Palette, Loader2, Trophy, Dumbbell, Activity, Clock, Weight, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -151,6 +152,14 @@ export function ProfileView({ self, stats }: { self: ClientSelf; stats: ClientPe
         </Card>
 
         <NotificationPreferencesForm />
+
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="h-4 w-4 text-primary" />{L("الخصوصية والحساب", "Privacy and account")}</CardTitle></CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <Button asChild variant="outline"><Link href="/privacy">{L("سياسة الخصوصية", "Privacy policy")}</Link></Button>
+            <Button asChild variant="ghost" className="text-destructive hover:text-destructive"><Link href="/delete-account"><Trash2 className="h-4 w-4" />{L("حذف الحساب", "Delete account")}</Link></Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

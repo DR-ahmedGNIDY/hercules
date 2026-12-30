@@ -1,4 +1,4 @@
-import "server-only";
+// No "server-only" marker: the tsx scripts and tests import this through the services.
 import { createHash } from "crypto";
 import { logError } from "@/lib/logging/error-log";
 
@@ -11,8 +11,7 @@ import { logError } from "@/lib/logging/error-log";
  * orphaned file, which is exactly the state we had before this existed. Every
  * failure is logged so orphans are traceable rather than silent.
  *
- * Currently wired up for image nutrition plans only; other media (messages,
- * progress photos, avatars) still orphan their uploads.
+ * Used for image nutrition plans and for everything a deleted client uploaded.
  */
 export async function destroyCloudinaryAssets(
   publicIds: (string | undefined | null)[],
@@ -41,12 +40,14 @@ export async function destroyCloudinaryAssets(
     ids.map(async (publicId) => {
       try {
         const timestamp = Math.floor(Date.now() / 1000);
-        const toSign = `public_id=${publicId}&timestamp=${timestamp}`;
+        const toSign = `invalidate=true&public_id=${publicId}&timestamp=${timestamp}`;
         const signature = createHash("sha1").update(toSign + apiSecret).digest("hex");
 
         const body = new URLSearchParams({
           public_id: publicId,
           timestamp: String(timestamp),
+          // Also drop the copies cached on the CDN.
+          invalidate: "true",
           signature,
           api_key: apiKey,
         });
