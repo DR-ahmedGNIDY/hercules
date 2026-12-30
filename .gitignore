@@ -87,3 +87,7 @@ mobile/android/keystore.properties
 
 # Google Play upload files stay on this computer only
 /google-play/
+
+# Firebase config and service-account keys: this computer and Vercel only (the repo is public)
+google-services.json
+*firebase-adminsdk*.json

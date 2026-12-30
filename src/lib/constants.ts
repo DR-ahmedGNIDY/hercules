@@ -214,7 +214,8 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export const NOTIFICATION_CHANNELS = [
   "in_app", // always on — the saved Notification itself (source of truth)
   "web_push", // VAPID browser push (P2)
-  // future: "fcm", "apns", "email", "sms", "whatsapp"
+  "fcm", // Firebase push to the Android app
+  // future: "apns", "email", "sms", "whatsapp"
 ] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 

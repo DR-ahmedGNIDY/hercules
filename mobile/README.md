@@ -26,6 +26,18 @@ schedules the new list. Tapping a notification opens `/client/reminders`.
 Adding a native plugin needs a new APK (website-only changes don't).
 Status-bar icon: `android/app/src/main/res/drawable/ic_stat_notify.xml`.
 
+## Push notifications (messages, new plans)
+
+Firebase Cloud Messaging, from app version 1.3. The site registers the phone after
+sign-in (`src/components/providers/native-push.tsx` → `/api/push/native`) and sends
+through `src/lib/notifications/channels/fcm.ts`. Two files from the same Firebase project,
+neither of them committed:
+
+- `android/app/google-services.json`: needed to build. A release build fails without it.
+- service-account key → `FIREBASE_SERVICE_ACCOUNT` on Vercel. Until it is set the app doesn't ask for permission.
+
+Water and vitamin reminders stay on-device (above) and are never sent by push.
+
 ## Google Play
 
 - Store title: `HERCULES – Coaching` (the launcher label stays `HERCULES`, longer names get cut under the icon).

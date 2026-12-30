@@ -35,6 +35,8 @@ export function isChannelAllowed(
   now: Date = new Date(),
 ): boolean {
   if (channel === "in_app") return true;
+  // The app already schedules water / vitamin reminders on the phone itself.
+  if (channel === "fcm" && type === "health_reminder") return false;
   if (!pref) return true; // no preferences saved → everything on.
 
   if (pref.quietHours?.enabled && isWithinQuietHours(pref.quietHours, now)) {
@@ -47,7 +49,8 @@ export function isChannelAllowed(
   if (pref.mutedTypes?.includes(type)) return false;
 
   // `channels` is a Mongoose Map on hydrated docs, a plain object on lean reads.
-  const channelValue = readChannel(pref.channels, channel);
+  // One "push" switch in the settings covers the browser and the app.
+  const channelValue = readChannel(pref.channels, channel === "fcm" ? "web_push" : channel);
   if (channelValue === false) return false;
 
   return true;

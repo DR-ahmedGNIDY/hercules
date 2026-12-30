@@ -3,7 +3,8 @@ import { auth } from "@/lib/auth";
 import { isSameOrigin } from "@/lib/security/request-context";
 import { rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { dispatchNotification } from "@/lib/notifications/dispatcher";
-import { getChannel, allChannels } from "@/lib/notifications/channels";
+import { allChannels } from "@/lib/notifications/channels";
+import type { DeliveryOutcome } from "@/lib/notifications/channels/types";
 import { resolveDestinations } from "@/lib/notifications/destinations";
 import { buildPayload } from "@/lib/notifications/payload";
 import { connectToDatabase } from "@/lib/db";
@@ -38,11 +39,11 @@ export async function POST(req: Request) {
   // response, so we report what CAN be known now): is a web-push channel
   // registered (VAPID configured on the server?) and does the user have a live
   // subscription on any device?
-  const webPushConfigured = allChannels().some((c) => c.channel === "web_push");
+  const webPushConfigured = allChannels().length > 0;
   await connectToDatabase();
   const devices = await Device.countDocuments({
     user: session.user.id,
-    transport: "webpush",
+    transport: { $in: ["webpush", "fcm"] },
     disabledAt: null,
   });
 
@@ -62,14 +63,15 @@ export async function POST(req: Request) {
   // Synchronous diagnostic push: report the actual per-device outcome so the UI
   // can surface a real reason (e.g. 403 = VAPID key mismatch, 410 = expired).
   const push: { status: string; error?: string }[] = [];
-  const adapter = getChannel("web_push");
-  if (adapter) {
-    const doc = await Notification.findById(result.id).lean();
-    if (doc) {
-      const targets = await resolveDestinations(session.user.id, "web_push");
+  const doc = await Notification.findById(result.id).lean();
+  if (doc) {
+    for (const adapter of allChannels()) {
+      const targets = await resolveDestinations(session.user.id, adapter.channel);
       for (const target of targets) {
         const payload = buildPayload(doc, target.locale);
-        const outcome = await adapter.send(target, payload);
+        const outcome = await adapter
+          .send(target, payload)
+          .catch((e): DeliveryOutcome => ({ status: "failed", error: e instanceof Error ? e.message : String(e) }));
         push.push({ status: outcome.status, error: outcome.error });
       }
     }

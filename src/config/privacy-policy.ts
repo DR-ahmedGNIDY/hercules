@@ -54,7 +54,7 @@ export const POLICY_SECTIONS: PolicySection[] = [
     items: [
       { ar: "الكابتن وفريقه المصرّح ليهم، عشان يتابعوك.", en: "The coach and the team members the coach authorises, in order to coach you." },
       { ar: "إدارة المنصة، في حدود تشغيل الخدمة وحل المشاكل التقنية.", en: "The platform's administrators, only as needed to run the service and solve technical problems." },
-      { ar: "شركات بتشغّل الخدمة بالنيابة عننا: Vercel لاستضافة الموقع، MongoDB Atlas لقاعدة البيانات، وCloudinary لحفظ الصور، وخدمة إشعارات المتصفح لو فعّلتها. سيرفراتهم ممكن تكون برّه بلدك.", en: "Companies that run the service on our behalf: Vercel for hosting, MongoDB Atlas for the database, Cloudinary for images, and your browser's push service if you turn notifications on. Their servers may be outside your country." },
+      { ar: "شركات بتشغّل الخدمة بالنيابة عننا: Vercel لاستضافة الموقع، MongoDB Atlas لقاعدة البيانات، وCloudinary لحفظ الصور، وGoogle Firebase لإشعارات تطبيق الأندرويد، وخدمة إشعارات المتصفح لو فعّلتها. سيرفراتهم ممكن تكون برّه بلدك.", en: "Companies that run the service on our behalf: Vercel for hosting, MongoDB Atlas for the database, Cloudinary for images, Google Firebase for notifications in the Android app, and your browser's push service if you turn notifications on. Their servers may be outside your country." },
       { ar: "جهة رسمية لو القانون ألزمنا بده.", en: "An official authority, if the law requires us to." },
     ],
     body: [

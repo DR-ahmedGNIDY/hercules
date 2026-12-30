@@ -17,7 +17,8 @@ import type { DeliveryTarget } from "./channels/types";
 /** Which device transports feed which channel. */
 const CHANNEL_TRANSPORTS: Partial<Record<NotificationChannel, DeviceTransport[]>> = {
   web_push: ["webpush"],
-  // fcm: ["fcm"], apns: ["apns"] — added with their adapters.
+  fcm: ["fcm"],
+  // apns: ["apns"] — added with its adapter.
 };
 
 export async function resolveDestinations(

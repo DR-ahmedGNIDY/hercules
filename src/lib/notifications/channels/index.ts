@@ -1,5 +1,6 @@
 import type { NotificationChannel } from "@/lib/constants";
 import type { ChannelAdapter } from "./types";
+import { fcmAdapter, parseServiceAccount } from "./fcm";
 import { webPushAdapter } from "./web-push";
 
 /**
@@ -32,6 +33,11 @@ export function allChannels(): ChannelAdapter[] {
 // still works). FCM/Email/SMS/WhatsApp add one registration line each.
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   registerChannel(webPushAdapter);
+}
+if (parseServiceAccount()) {
+  registerChannel(fcmAdapter);
+} else if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+  console.error("[notify] FIREBASE_SERVICE_ACCOUNT is set but is not a valid service-account key");
 }
 
 export type { ChannelAdapter } from "./types";

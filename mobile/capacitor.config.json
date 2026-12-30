@@ -8,7 +8,7 @@
     "errorPath": "offline.html"
   },
   "android": {
-    "appendUserAgent": "HerculesApp/1.2",
+    "appendUserAgent": "HerculesApp/1.3",
     "backgroundColor": "#050505",
     "allowMixedContent": false
   },
@@ -28,6 +28,9 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_notify",
       "iconColor": "#FFD500"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
     }
   }
 }

@@ -27,6 +27,9 @@ export function NativeAppBridge() {
     const cap = (window as unknown as { Capacitor?: CapacitorBridge }).Capacitor;
     if (!cap?.isNativePlatform?.()) return;
     document.documentElement.classList.add("native-app");
+    // The server keeps the app off the marketing home page by its user agent,
+    // but a page loaded through the service worker may not carry it.
+    if (window.location.pathname === "/") window.location.replace("/login");
 
     const app = cap.Plugins?.App;
     if (!app) return;

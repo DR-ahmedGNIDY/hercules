@@ -84,10 +84,13 @@ const NotificationSchema = new Schema<INotification>(
 );
 
 NotificationSchema.index({ recipient: 1, read: 1, createdAt: -1 });
-// Idempotency fence — sparse so notifications without a dedupeKey are unaffected.
+// Idempotency fence, only for notifications that have a dedupeKey. "sparse" is
+// not enough on a compound index: it still indexes every row that has a
+// recipient, which capped each user at ONE notification without a key.
+// Databases created before this change: scripts/migrate-notification-index.mts
 NotificationSchema.index(
   { recipient: 1, dedupeKey: 1 },
-  { unique: true, sparse: true },
+  { unique: true, partialFilterExpression: { dedupeKey: { $type: "string" } } },
 );
 
 export const Notification: Model<INotification> =
