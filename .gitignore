@@ -84,3 +84,6 @@ mobile/android/keystore.properties
 *.env
 !.env.example
 *.aab
+
+# Google Play upload files stay on this computer only
+/google-play/
