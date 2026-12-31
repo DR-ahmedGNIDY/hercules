@@ -219,11 +219,11 @@ export function NutritionBuilder({
                 return (
                   <div key={ii} className="rounded-md border bg-muted/30 p-2">
                     <div className="flex flex-wrap items-center gap-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{locale === "ar" ? it.nameAr : it.nameEn}</p>
-                        <p className="truncate text-xs text-zinc-400">{s.calories} {t.client.calories} · {t.client.protein} {r1(s.protein)}g · {t.client.carbs} {r1(s.carbs)}g · {t.client.fat} {r1(s.fat)}g</p>
+                      <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
+                        <p className="break-words text-sm font-medium">{locale === "ar" ? it.nameAr : it.nameEn}</p>
+                        <p className="text-xs text-zinc-400">{s.calories} {t.client.calories} · {t.client.protein} {r1(s.protein)}g · {t.client.carbs} {r1(s.carbs)}g · {t.client.fat} {r1(s.fat)}g</p>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="me-auto flex items-center sm:me-0 gap-1">
                         <Input className="h-8 w-20" type="number" value={it.quantity} onChange={(e) => mut((d) => { d[mi].items[ii].quantity = Number(e.target.value) || 0; })} />
                         <span className="text-xs text-muted-foreground">g</span>
                       </div>

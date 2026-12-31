@@ -405,7 +405,7 @@ export function ClientProfileView({
         </CardContent>
       </Card>
 
-      <Tabs defaultValue={initialTab ?? "overview"}>
+      <Tabs dir={dir} defaultValue={initialTab ?? "overview"}>
         <TabsList className="flex w-full justify-start gap-1 overflow-x-auto scrollbar-thin sm:w-auto sm:flex-wrap sm:overflow-visible">
           <TabsTrigger value="overview" className="shrink-0">{t.dashboard.overview}</TabsTrigger>
           {canAccessWorkout && (

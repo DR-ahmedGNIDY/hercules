@@ -156,7 +156,7 @@ export function NutritionGeneratorView({
   canWrite: boolean;
   aiEnabled: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const router = useRouter();
 
@@ -326,7 +326,7 @@ export function NutritionGeneratorView({
         )}
       />
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "generator" | "chat")}>
+      <Tabs dir={dir} value={tab} onValueChange={(v) => setTab(v as "generator" | "chat")}>
       {aiEnabled && (
         <TabsList className="mb-1">
           <TabsTrigger value="generator" className="gap-1.5">
