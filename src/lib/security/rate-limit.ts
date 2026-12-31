@@ -59,6 +59,7 @@ export const RATE_LIMITS = {
   // family / gym sharing one connection.
   register: { name: "register", limit: 5, windowMs: 60 * 60_000 },
   passwordReset: { name: "pwreset", limit: 5, windowMs: 60 * 60_000 },
+  chatReport: { name: "chat_report", limit: 10, windowMs: 60 * 60_000 },
   mediaSignature: { name: "media", limit: 30, windowMs: 60 * 60_000 },
   teamInvite: { name: "team_invite", limit: 20, windowMs: 24 * 60 * 60_000 },
   pushSubscribe: { name: "push_sub", limit: 30, windowMs: 60 * 60_000 },

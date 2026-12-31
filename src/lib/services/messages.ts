@@ -50,7 +50,7 @@ export async function listCoachConversations(coachId: string) {
   return serialize(docs);
 }
 
-async function assertParticipant(conversationId: string, userId: string, role: "coach" | "client") {
+export async function assertParticipant(conversationId: string, userId: string, role: "coach" | "client") {
   const convo = await Conversation.findById(conversationId).lean();
   if (!convo) throw new PermissionError("Conversation not found", "NOT_FOUND");
   const field = role === "coach" ? convo.coach : convo.client;
@@ -79,6 +79,7 @@ export async function sendMessage(
 ) {
   await connectToDatabase();
   const convo = await assertParticipant(conversationId, senderId, role);
+  if (convo.blockedByCoach || convo.blockedByClient) throw new PermissionError("Blocked", "CHAT_BLOCKED");
   const text = payload.text?.trim();
   const attachments = payload.attachments ?? [];
   if (!text && attachments.length === 0) return null;

@@ -11,12 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { useInAndroidApp } from "@/lib/pwa/use-in-android-app";
 import { InstallAppButton } from "@/components/brand/install-app-button";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 import { homePathForRole } from "@/lib/permissions";
 
 export function LoginForm() {
   const { t } = useI18n();
+  const inApp = useInAndroidApp();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -111,15 +113,18 @@ export function LoginForm() {
 
         <InstallAppButton className="mt-3 w-full" />
 
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          {t.auth.noAccount}{" "}
-          <Link
-            href="/register"
-            className="font-medium text-primary hover:underline"
-          >
-            {t.auth.createOne}
-          </Link>
-        </p>
+        {/* Sign-up lives on the website: the Android app can't open /register. */}
+        {!inApp && (
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            {t.auth.noAccount}{" "}
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
+            >
+              {t.auth.createOne}
+            </Link>
+          </p>
+        )}
         <p className="mt-2 text-center text-xs text-muted-foreground">
           {t.auth.clientLoginNote}
         </p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { requireRole } from "@/lib/auth/session";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { listNotifications, countUnread } from "@/lib/services/notifications";
@@ -35,7 +36,8 @@ export default async function ClientLayout({
     return <IntakeForm name={signup.name} initialAnswers={draft?.answers ?? {}} initialStep={draft?.step ?? 0} />;
   }
   if (signup?.pending) {
-    return <PendingActivation name={signup.name} phone={signup.phone} pkg={signup.package} />;
+    const inApp = ((await headers()).get("user-agent") ?? "").includes("HerculesApp/");
+    return <PendingActivation name={signup.name} phone={signup.phone} pkg={signup.package} inApp={inApp} />;
   }
 
   const [raw, unread, hasAccess] = await Promise.all([

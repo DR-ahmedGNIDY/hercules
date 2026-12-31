@@ -49,5 +49,5 @@ export default async function CoachMessagesPage({
     }));
   }
 
-  return <RealChatView role="coach" threads={threads} activeId={activeId} peerName={peerName} messages={messages} />;
+  return <RealChatView role="coach" threads={threads} activeId={activeId} peerName={peerName} messages={messages} blockedByMe={!!active?.blockedByCoach} blockedByPeer={!!active?.blockedByClient} />;
 }

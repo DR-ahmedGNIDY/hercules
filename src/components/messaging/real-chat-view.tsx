@@ -15,6 +15,7 @@ import { MessageSquare } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { sendMessageAction } from "@/lib/actions/messages";
 import { CloudinaryUpload } from "@/components/media/cloudinary-upload";
+import { ChatSafetyMenu } from "@/components/messaging/chat-safety-menu";
 import { FrozenBanner } from "@/components/client/access-banners";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,8 @@ export function RealChatView({
   peerName,
   messages,
   frozenReason,
+  blockedByMe = false,
+  blockedByPeer = false,
 }: {
   role: "coach" | "client";
   threads?: ChatThread[];
@@ -48,11 +51,14 @@ export function RealChatView({
   messages: ChatMessage[];
   /** When set, the client cannot send messages (their or their coach's subscription lapsed). */
   frozenReason?: "frozen_by_coach" | "coach" | "self" | null;
+  blockedByMe?: boolean;
+  blockedByPeer?: boolean;
 }) {
   const { t, locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const router = useRouter();
   const [draft, setDraft] = useState("");
+  const [failed, setFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function send(extra?: { attachments?: { url: string; publicId?: string; type: "image" | "file" }[] }) {
@@ -60,8 +66,14 @@ export function RealChatView({
     const text = draft.trim();
     if (!text && !extra?.attachments?.length) return;
     setDraft("");
+    setFailed(false);
     startTransition(async () => {
-      await sendMessageAction(activeId, { text: text || undefined, attachments: extra?.attachments });
+      const res = await sendMessageAction(activeId, { text: text || undefined, attachments: extra?.attachments });
+      if (!res.ok) {
+        // Keep what was typed so it isn't lost.
+        setFailed(true);
+        setDraft((d) => d || text);
+      }
       router.refresh();
     });
   }
@@ -116,6 +128,7 @@ export function RealChatView({
         <div className="flex items-center gap-3 border-b p-3">
           <Avatar className="h-9 w-9"><AvatarFallback className="bg-primary/10 text-xs text-primary">{peerName.split(" ").map((w) => w[0]).join("").slice(0, 2)}</AvatarFallback></Avatar>
           <p className="text-sm font-semibold">{peerName}</p>
+          {activeId && <ChatSafetyMenu key={activeId} conversationId={activeId} peerName={peerName} blockedByMe={blockedByMe} />}
         </div>
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto scrollbar-thin bg-muted/20 p-4">
@@ -142,8 +155,18 @@ export function RealChatView({
           <div className="border-t p-3">
             <FrozenBanner reason={frozenReason} />
           </div>
+        ) : blockedByMe || blockedByPeer ? (
+          <p className="border-t p-4 text-center text-sm text-muted-foreground">
+            {blockedByMe
+              ? L("إنت حاظر المحادثة دي. تقدر تلغي الحظر من القايمة اللي فوق.", "You blocked this chat. You can unblock it from the menu above.")
+              : L("مش ممكن تبعت رسايل في المحادثة دي.", "You can't send messages in this chat.")}
+          </p>
         ) : (
-          <div className="flex items-center gap-2 border-t p-3">
+          <div className="border-t p-3">
+            {failed && (
+              <p role="alert" className="mb-2 text-sm text-destructive">{L("الرسالة ماتبعتتش. جرّب تاني.", "The message was not sent. Try again.")}</p>
+            )}
+            <div className="flex items-center gap-2">
             <CloudinaryUpload
               kind="messages"
               onUploaded={(url, publicId) => send({ attachments: [{ url, publicId, type: "image" }] })}
@@ -159,6 +182,11 @@ export function RealChatView({
             <Button size="icon" onClick={() => send()} disabled={!activeId || isPending} aria-label="Send">
               {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
+            </div>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              {L("بإرسال رسالة إنت موافق على ", "By sending a message you agree to the ")}
+              <Link href="/terms" className="underline underline-offset-2">{L("شروط الاستخدام", "terms of use")}</Link>
+            </p>
           </div>
         )}
       </div>

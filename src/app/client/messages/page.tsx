@@ -41,6 +41,8 @@ export default async function ClientMessagesPage() {
       peerName={peerName}
       messages={messages}
       frozenReason={access.frozenReason}
+      blockedByMe={!!convo.blockedByClient}
+      blockedByPeer={!!convo.blockedByCoach}
     />
   );
 }

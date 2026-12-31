@@ -180,6 +180,10 @@ export const CLIENT_GOALS = [
 ] as const;
 export type ClientGoal = (typeof CLIENT_GOALS)[number];
 
+/** Why a chat was reported (see models/MessageReport). */
+export const REPORT_REASONS = ["harassment", "sexual", "spam", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
 export const NOTIFICATION_TYPES = [
   "new_client",
   "new_checkin",

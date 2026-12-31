@@ -17,6 +17,7 @@ import {
   Palette,
   Package,
   Bell,
+  Flag,
   Home,
   TrendingUp,
   User,
@@ -132,6 +133,7 @@ export function getAdminNav(t: Dictionary): NavSection[] {
     {
       items: [
         { label: n.notifications, href: "/admin/notifications", icon: Bell },
+        { label: n.reports, href: "/admin/reports", icon: Flag },
       ],
     },
     {

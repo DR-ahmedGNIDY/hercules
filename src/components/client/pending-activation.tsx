@@ -12,6 +12,7 @@ import { LanguageSwitcher } from "@/components/brand/language-switcher";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { Logo } from "@/components/brand/logo";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { useInAndroidApp } from "@/lib/pwa/use-in-android-app";
 import { BRAND } from "@/config/brand";
 import { CONTACT } from "@/config/site-content";
 import { formatNumber } from "@/lib/utils";
@@ -26,14 +27,18 @@ export function PendingActivation({
   name,
   phone,
   pkg,
+  inApp: inAppRequest,
 }: {
   name: string;
   phone: string;
   pkg: { name: { ar: string; en: string }; price: number; months: number } | null;
+  /** Android app: Google Play forbids showing how to pay outside its billing. */
+  inApp: boolean;
 }) {
   const { locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const router = useRouter();
+  const inApp = useInAndroidApp() || inAppRequest;
   const [copied, setCopied] = useState(false);
   const [checking, setChecking] = useState(false);
 
@@ -138,11 +143,13 @@ export function PendingActivation({
             {L(`حسابك جاهز يا ${firstName} 👋`, `Your account is ready, ${firstName} 👋`)}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {L("فاضل خطوة الدفع وبعدها اشتراكك يتفعّل.", "One payment step left and your subscription goes live.")}
+            {inApp
+              ? L("الكابتن بيراجع حسابك، والتطبيق هيفتح لوحده أول ما يتفعّل.", "The coach is reviewing your account. The app opens by itself once it is active.")
+              : L("فاضل خطوة الدفع وبعدها اشتراكك يتفعّل.", "One payment step left and your subscription goes live.")}
           </p>
         </div>
 
-        {pkg && (
+        {pkg && !inApp && (
           <Card className="mt-6">
             <CardContent className="flex items-center justify-between gap-4 p-5">
               <div>
@@ -157,7 +164,7 @@ export function PendingActivation({
           </Card>
         )}
 
-        <Card className="mt-4">
+        {!inApp && <Card className="mt-4">
           <CardContent className="p-5">
             <ol className="space-y-5">
               {steps.map((s, i) => (
@@ -173,22 +180,22 @@ export function PendingActivation({
               ))}
             </ol>
           </CardContent>
-        </Card>
+        </Card>}
 
         <div className="mt-6 space-y-3">
-          <Button asChild size="lg" className="w-full">
+          {!inApp && <Button asChild size="lg" className="w-full">
             <a href={wa} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="h-4 w-4" />
               {L("ابعت صورة التحويل على واتساب", "Send the screenshot on WhatsApp")}
             </a>
-          </Button>
+          </Button>}
           <Button type="button" variant="outline" size="lg" className="w-full" onClick={recheck} disabled={checking}>
             <RefreshCw className={checking ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-            {L("دفعت؟ حدّث الحالة", "Paid? Refresh status")}
+            {inApp ? L("حدّث الحالة", "Refresh status") : L("دفعت؟ حدّث الحالة", "Paid? Refresh status")}
           </Button>
         </div>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <p className={inApp ? "hidden" : "mt-6 text-center text-xs text-muted-foreground"}>
           {L("الصفحة دي هتفتح التطبيق لوحدها أول ما الاشتراك يتفعّل.", "This page opens the app by itself as soon as you're activated.")}
         </p>
 

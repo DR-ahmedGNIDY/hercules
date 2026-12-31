@@ -12,6 +12,9 @@ export interface IConversation {
   lastMessageAt?: Date;
   unreadForCoach: number;
   unreadForClient: number;
+  /** While either is true, neither side can send. */
+  blockedByCoach?: boolean;
+  blockedByClient?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,6 +46,8 @@ const ConversationSchema = new Schema<IConversation>(
     lastMessageAt: { type: Date },
     unreadForCoach: { type: Number, default: 0 },
     unreadForClient: { type: Number, default: 0 },
+    blockedByCoach: { type: Boolean, default: false },
+    blockedByClient: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

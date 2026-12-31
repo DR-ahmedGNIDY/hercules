@@ -17,8 +17,9 @@ export function LegalShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:py-14">{children}</main>
-      <footer className="flex justify-center gap-6 border-t border-border/70 py-6 text-sm text-muted-foreground">
+      <footer className="flex flex-wrap justify-center gap-x-6 border-t border-border/70 py-6 text-sm text-muted-foreground">
         <Link href="/privacy" className="py-2 hover:text-foreground">Privacy · الخصوصية</Link>
+        <Link href="/terms" className="py-2 hover:text-foreground">Terms · الشروط</Link>
         <Link href="/delete-account" className="py-2 hover:text-foreground">Delete account · حذف الحساب</Link>
       </footer>
     </div>

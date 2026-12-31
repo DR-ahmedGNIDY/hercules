@@ -11,6 +11,7 @@ import { ErrorLog } from "@/models/ErrorLog";
 import { MealLog } from "@/models/MealLog";
 import { Conversation, Message } from "@/models/Message";
 import { Notification } from "@/models/Notification";
+import { MessageReport } from "@/models/MessageReport";
 import { NotificationDelivery } from "@/models/NotificationDelivery";
 import { NotificationPreference } from "@/models/NotificationPreference";
 import { NutritionImagePlan } from "@/models/NutritionImagePlan";
@@ -83,6 +84,7 @@ export async function purgeClient(clientId: string): Promise<void> {
     PasswordResetLog.deleteMany({ client: cid }),
     Message.deleteMany({ conversation: { $in: conversationIds } }),
     Conversation.deleteMany({ client: cid }),
+    MessageReport.deleteMany({ client: cid }),
     Notification.deleteMany({ $or: [{ recipient: cid }, { "target.entityId": clientId }, { link: { $regex: clientId } }] }),
     // The coach's notifications that only mention the client by name. A
     // namesake's old notifications may go too, which beats keeping the name.

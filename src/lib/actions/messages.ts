@@ -6,6 +6,10 @@ import { PermissionError } from "@/lib/permissions";
 import { runAction, ok, fail, type ActionResult } from "./result";
 import * as messages from "@/lib/services/messages";
 import type { Attachment } from "@/lib/services/messages";
+import * as safety from "@/lib/services/message-safety";
+import { getAdminCtx } from "./guards";
+import { REPORT_REASONS, type ReportReason } from "@/lib/constants";
+import { rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
 
 async function ctx() {
   const session = await auth();
@@ -50,6 +54,40 @@ export async function markConversationReadAction(conversationId: string): Promis
   return runAction(async () => {
     const { userId, role } = await ctx();
     await messages.markRead(conversationId, userId, role);
+    return ok();
+  });
+}
+
+export async function setBlockedAction(conversationId: string, blocked: boolean): Promise<ActionResult> {
+  return runAction(async () => {
+    const { userId, role } = await ctx();
+    await safety.setBlocked(conversationId, userId, role, blocked === true);
+    revalidatePath(role === "coach" ? "/coach/messages" : "/client/messages");
+    return ok();
+  });
+}
+
+export async function reportConversationAction(
+  conversationId: string,
+  input: { reason: ReportReason; details?: string },
+): Promise<ActionResult> {
+  return runAction(async () => {
+    const { userId, role } = await ctx();
+    if (!REPORT_REASONS.includes(input.reason)) return fail("Invalid reason", "VALIDATION");
+    if (!rateLimit(RATE_LIMITS.chatReport, userId).ok) return fail("Too many reports", "RATE_LIMITED");
+    await safety.reportConversation(conversationId, userId, role, {
+      reason: input.reason,
+      details: typeof input.details === "string" ? input.details : undefined,
+    });
+    return ok();
+  });
+}
+
+export async function resolveReportAction(reportId: string): Promise<ActionResult> {
+  return runAction(async () => {
+    await getAdminCtx();
+    await safety.resolveReport(reportId);
+    revalidatePath("/admin/reports");
     return ok();
   });
 }

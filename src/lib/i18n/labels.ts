@@ -10,6 +10,7 @@ import type {
   Locale,
   MealType,
   NotificationType,
+  ReportReason,
   RequestStatus,
 } from "@/lib/constants";
 
@@ -156,3 +157,10 @@ export function label(map: Record<string, L>, key: string | undefined, locale: L
   if (!key || !map[key]) return "";
   return map[key][locale];
 }
+
+export const REPORT_REASON_LABELS: Record<ReportReason, { ar: string; en: string }> = {
+  harassment: { ar: "إهانة أو تهديد أو تحرش", en: "Insults, threats or harassment" },
+  sexual: { ar: "محتوى جنسي أو غير لائق", en: "Sexual or inappropriate content" },
+  spam: { ar: "احتيال أو إعلانات مزعجة", en: "Fraud or spam" },
+  other: { ar: "سبب تاني", en: "Something else" },
+};
