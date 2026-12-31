@@ -20,7 +20,8 @@ export default async function ClientNutritionPage() {
   const imageIsNewer =
     imagePlan !== null &&
     (plan === null ||
-      new Date(imagePlan.createdAt).getTime() >= new Date(plan.createdAt).getTime());
+      // startDate, not createdAt: an approved draft was created before the client got it.
+      new Date(imagePlan.createdAt).getTime() >= new Date(plan.startDate ?? plan.createdAt).getTime());
 
   if (imageIsNewer) {
     return (

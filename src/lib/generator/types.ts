@@ -25,6 +25,8 @@ export interface EngineFood {
   carbs: number;
   fat: number;
   fiber: number;
+  /** Realistic grams for one meal; the category's bounds apply when absent. */
+  portion?: [min: number, max: number];
 }
 
 /** Macro split as percentages of total calories; the three should sum to 100. */

@@ -66,7 +66,7 @@ export interface PlanRow {
   nameAr: string;
   nameEn: string;
   calories: number;
-  status: "active" | "archived";
+  status: "draft" | "active" | "archived";
   createdAt: string;
   /** Image plans only. */
   images?: PlanImage[];
@@ -156,7 +156,7 @@ export function NutritionPlansView({
                     <TableCell className="font-semibold">
                       {p.kind === "image" ? "—" : `${p.calories} ${t.client.calories}`}
                     </TableCell>
-                    <TableCell><Badge variant={p.status === "active" ? "success" : "secondary"}>{p.status === "active" ? t.account.active : L("مؤرشف", "Archived")}</Badge></TableCell>
+                    <TableCell><Badge variant={p.status === "active" ? "success" : "secondary"}>{p.status === "active" ? t.account.active : p.status === "draft" ? L("مسودة", "Draft") : L("مؤرشف", "Archived")}</Badge></TableCell>
                     <TableCell>
                       {canWrite && (
                         <DropdownMenu>

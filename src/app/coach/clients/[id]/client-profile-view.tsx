@@ -63,6 +63,7 @@ import {
 import { useI18n } from "@/components/providers/i18n-provider";
 import { ProgressCompare } from "@/components/progress/progress-compare";
 import { CoachRemindersTab, type AdherenceDay } from "@/components/reminders/coach-reminders-tab";
+import { NutritionDraftPanel, type NutritionDraft } from "@/components/coach/nutrition-draft-panel";
 import { IntakeAnswers } from "@/components/intake/intake-answers";
 import type { IntakeAnswers as Answers } from "@/config/intake-form";
 import type { ReminderDTO } from "@/lib/services/reminders";
@@ -85,7 +86,7 @@ import type { ClientPerformanceAnalysis } from "@/lib/services/workout-analytics
 import type { AccountStatus, ClientGoal, Gender } from "@/lib/constants";
 import type { IWorkoutWeek } from "@/models/WorkoutTemplate";
 import type { IMeal } from "@/models/NutritionTemplate";
-import type { mealsToBuilder } from "@/lib/builder-mappers";
+import { mealsToBuilder } from "@/lib/builder-mappers";
 
 export interface ProfileClient {
   id: string;
@@ -173,6 +174,8 @@ export function ClientProfileView({
   performanceAnalysis,
   exerciseChangeHistory,
   freezeHistory,
+  nutritionDraft,
+  initialTab,
 }: {
   client: ProfileClient;
   weightSeries: { label: string; value: number }[];
@@ -189,6 +192,8 @@ export function ClientProfileView({
   performanceAnalysis: ClientPerformanceAnalysis;
   exerciseChangeHistory: ExerciseChangeHistoryRow[];
   freezeHistory: FreezeHistoryRow[];
+  nutritionDraft: NutritionDraft | null;
+  initialTab?: string;
 }) {
   const { t, locale, dir } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
@@ -400,7 +405,7 @@ export function ClientProfileView({
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="overview">
+      <Tabs defaultValue={initialTab ?? "overview"}>
         <TabsList className="flex w-full justify-start gap-1 overflow-x-auto scrollbar-thin sm:w-auto sm:flex-wrap sm:overflow-visible">
           <TabsTrigger value="overview" className="shrink-0">{t.dashboard.overview}</TabsTrigger>
           {canAccessWorkout && (
@@ -648,17 +653,27 @@ export function ClientProfileView({
 
         {canAccessNutrition && (
         <TabsContent value="nutrition">
+          {intake && nutritionDraft && (
+            <NutritionDraftPanel
+              clientId={client.id}
+              draft={nutritionDraft}
+              intake={intake}
+              canWrite={canWrite}
+              onApproved={(p) => setNutritionState({ ...p, meals: mealsToBuilder(p.meals) })}
+            />
+          )}
           {nutritionState ? (
             <div>
               <p className="mb-3 text-xs text-muted-foreground">{L("نسخة مستقلة لهذا العميل — تعديلها لا يؤثر على أي قالب.", "An independent copy for this client — editing it never affects any template.")}</p>
               <NutritionBuilder
+                key={nutritionState.id}
                 initialNameAr={nutritionState.nameAr}
                 initialNameEn={nutritionState.nameEn}
                 initialMeals={nutritionState.meals}
                 onSave={saveNutritionPlan}
               />
             </div>
-          ) : (
+          ) : nutritionDraft?.plan ? null : (
             <EmptyState
               icon={Apple}
               title={L("لا يوجد نظام غذائي", "No nutrition plan yet")}

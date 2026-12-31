@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Drumstick,
   Dumbbell,
   Footprints,
   Gauge,
@@ -27,7 +28,7 @@ import { LanguageSwitcher } from "@/components/brand/language-switcher";
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/components/ui/reveal";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { INTAKE_CHAPTERS, cleanIntake, isAsked, type IntakeAnswers } from "@/config/intake-form";
+import { INTAKE_CHAPTERS, cleanIntake, isAsked, noteKey, wantsNote, type IntakeAnswers } from "@/config/intake-form";
 import { saveIntakeDraftAction, submitIntakeAction } from "@/lib/actions/intake";
 import { cn } from "@/lib/utils";
 import { IntakeField } from "./intake-fields";
@@ -38,6 +39,7 @@ const ICONS: Record<string, LucideIcon> = {
   medical: HeartPulse,
   activity: Footprints,
   food: Utensils,
+  taste: Drumstick,
   consumption: Gauge,
   sleep: Moon,
   training: Dumbbell,
@@ -86,7 +88,7 @@ export function IntakeForm({
 
   const set = (id: string, value: string) => {
     setAnswers((a) => ({ ...a, [id]: value }));
-    setErrors((e) => (e.includes(id) ? e.filter((x) => x !== id) : e));
+    setErrors((e) => (e.some((x) => id === x || id === noteKey(x)) ? e.filter((x) => id !== x && id !== noteKey(x)) : e));
   };
 
   /** Required or out-of-range answers in one chapter. */
@@ -161,9 +163,15 @@ export function IntakeForm({
     }
   }
 
+  const noteMissing = (id: string) => {
+    const q = INTAKE_CHAPTERS.flatMap((c) => c.questions).find((x) => x.id === id);
+    return !!q?.noteRequired && wantsNote(q, answers) && !answers[noteKey(id)]?.trim();
+  };
   const errorFor = (id: string) =>
     errors.includes(id)
-      ? answers[id]
+      ? noteMissing(id)
+        ? L("اكتب التفاصيل عشان نكمّل", "Add the details to continue")
+        : answers[id]
         ? L("القيمة دي مش مظبوطة", "That doesn't look right")
         : L("محتاجين الإجابة دي عشان نكمّل", "We need this one to continue")
       : undefined;

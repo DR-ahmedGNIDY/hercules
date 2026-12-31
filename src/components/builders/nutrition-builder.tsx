@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  Check,
   Plus,
   Trash2,
   Repeat,
@@ -88,6 +89,7 @@ export function NutritionBuilder({
   initialNameEn,
   initialMeals,
   onSave,
+  onApprove,
 }: {
   backHref?: string;
   title?: string;
@@ -96,6 +98,8 @@ export function NutritionBuilder({
   initialNameEn: string;
   initialMeals: BMeal[];
   onSave: (data: { nameAr: string; nameEn: string; meals: unknown[] }) => Promise<ActionResult>;
+  /** Shows an approve button that sends the meals as they are on screen. */
+  onApprove?: (data: { nameAr: string; nameEn: string; meals: unknown[] }) => Promise<ActionResult>;
 }) {
   const { t, locale, dir } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
@@ -130,13 +134,24 @@ export function NutritionBuilder({
     mut((d) => d[mi].items[ii].substitutes.push({ food: food.id, nameAr: food.nameAr, nameEn: food.nameEn, quantity: food.unitGrams || 100, unit: "100g" }));
   }
 
-  function save() {
-    startSaving(async () => {
-      const cleanMeals = meals.map((m) => ({
+  const [approveFailed, setApproveFailed] = useState(false);
+  const cleaned = () => meals.map((m) => ({
         type: m.type, name: m.name,
         items: m.items.map((it) => { const s = scaled(it); return { food: it.food, nameAr: it.nameAr, nameEn: it.nameEn, quantity: it.quantity, unit: it.unit, ...s, substitutes: it.substitutes }; }),
       }));
-      const res = await onSave({ nameAr, nameEn, meals: cleanMeals });
+
+  function approve() {
+    setApproveFailed(false);
+    startSaving(async () => {
+      const res = await onApprove!({ nameAr, nameEn, meals: cleaned() }).catch(() => null);
+      if (!res?.ok) setApproveFailed(true);
+      else router.refresh();
+    });
+  }
+
+  function save() {
+    startSaving(async () => {
+      const res = await onSave({ nameAr, nameEn, meals: cleaned() });
       if (res.ok) { setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })); router.refresh(); }
     });
   }
@@ -150,8 +165,10 @@ export function NutritionBuilder({
           <div className="space-y-1.5"><Label>{L("الاسم بالعربية", "Arabic name")}</Label><Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} /></div>
           <div className="space-y-1.5"><Label>{L("الاسم بالإنجليزية", "English name")}</Label><Input dir="ltr" value={nameEn} onChange={(e) => setNameEn(e.target.value)} /></div>
         </div>
-        <Button onClick={save} disabled={saving} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{savedAt ? `${t.common.saved} ${savedAt}` : t.common.save}</Button>
+        <Button onClick={save} disabled={saving} variant={onApprove ? "outline" : "default"} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{savedAt ? `${t.common.saved} ${savedAt}` : t.common.save}</Button>
+        {onApprove && <Button onClick={approve} disabled={saving} className="gap-2"><Check className="h-4 w-4" />{L("اعتماد وإرسال للعميل", "Approve and send to client")}</Button>}
       </div>
+      {approveFailed && <p role="alert" className="mb-4 text-sm text-destructive">{L("الاعتماد ماتمش. اتأكد إن فيه أكل في الوجبات وجرّب تاني.", "Could not approve. Check that the meals have foods and try again.")}</p>}
       {subtitle && <p className="mb-4 text-sm text-muted-foreground">{subtitle}</p>}
 
       {/* Live macros */}

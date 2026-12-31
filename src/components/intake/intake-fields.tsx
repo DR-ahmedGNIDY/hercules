@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coffee, Cookie, Minus, Moon, Plus, Sun, Sunrise, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { FREQUENCY, ageFrom, noteKey, optionsOf, wantsNote, type IntakeAnswers, type IntakeQuestion } from "@/config/intake-form";
+import { FREQUENCY, ageFrom, noteKey, optionsOf, splitMulti, toggleMulti, wantsNote, type IntakeAnswers, type IntakeQuestion } from "@/config/intake-form";
 import { cn } from "@/lib/utils";
 
 const FIELD =
@@ -105,21 +105,22 @@ export function IntakeField({
         ))}
       {q.type === "number" && <NumberDial q={q} value={value} onChange={(v) => set(q.id, v)} labelId={labelId} />}
       {q.type === "freq" && <FreqMeter value={value} onChange={(v) => set(q.id, v)} labelId={labelId} />}
-      {(q.type === "choice" || q.type === "yesno") && (
+      {(q.type === "choice" || q.type === "yesno" || q.type === "multi") && (
         <div
-          role="radiogroup"
+          role={q.type === "multi" ? "group" : "radiogroup"}
           aria-labelledby={labelId}
           className={cn("grid gap-2", q.type === "yesno" || optionsOf(q).length !== 3 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3")}
         >
           {optionsOf(q).map((opt) => {
-            const active = value === opt.value;
+            const multi = q.type === "multi";
+            const active = splitMulti(value).includes(opt.value);
             return (
               <button
                 key={opt.value}
                 type="button"
-                role="radio"
+                role={multi ? "checkbox" : "radio"}
                 aria-checked={active}
-                onClick={() => set(q.id, active && !q.required ? "" : opt.value)}
+                onClick={() => set(q.id, multi ? toggleMulti(value, opt.value) : active && !q.required ? "" : opt.value)}
                 className={cn(
                   "press flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold leading-tight transition-colors",
                   active

@@ -20,7 +20,7 @@ export async function setMealDone(
   done: boolean,
 ) {
   await connectToDatabase();
-  const plan = await NutritionPlan.findOne({ _id: planId, client: new Types.ObjectId(clientId) }).lean();
+  const plan = await NutritionPlan.findOne({ _id: planId, client: new Types.ObjectId(clientId), status: { $ne: "draft" } }).lean();
   if (!plan) throw new PermissionError("Plan not found", "NOT_FOUND");
   const meal = (plan.meals as IMeal[])[mealIndex];
   if (!meal) throw new PermissionError("Meal not found", "NOT_FOUND");

@@ -8,6 +8,8 @@ import { RequestsView, type SignupRequestRow } from "./requests-view";
 import type { ClientGoal, Gender } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
+/** Activating a client prepares their nutrition plan after the response. */
+export const maxDuration = 60;
 
 export default async function CoachSignupRequestsPage() {
   const ctx = await requireCoachArea(canManageClients);

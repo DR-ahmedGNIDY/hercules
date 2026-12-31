@@ -63,7 +63,7 @@ export async function copyClientToClients(
   const srcPlan =
     what !== "workout"
       ? (await NutritionPlan.findOne({ coach, client, status: "active" }).sort({ createdAt: -1 }).select("_id").lean()) ??
-        (await NutritionPlan.findOne({ coach, client, status: { $ne: "archived" } }).sort({ createdAt: -1 }).select("_id").lean())
+        (await NutritionPlan.findOne({ coach, client, status: { $nin: ["archived", "draft"] } }).sort({ createdAt: -1 }).select("_id").lean())
       : null;
 
   let programs = 0;

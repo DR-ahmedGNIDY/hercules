@@ -16,7 +16,7 @@ export interface PolicySection {
   items?: T[];
 }
 
-export const POLICY_UPDATED = "2026-12-30";
+export const POLICY_UPDATED = "2026-12-31";
 
 export const POLICY_INTRO: T = {
   ar: "السياسة دي بتوضّح إيه البيانات اللي تطبيق وموقع HERCULES – Coaching (hercules.fitxnet.com) بيجمعها، وبنستخدمها في إيه، ومين بيشوفها، وإزاي تمسحها. الخدمة بيقدّمها الكابتن محمود مصطفى.",
@@ -30,7 +30,7 @@ export const POLICY_SECTIONS: PolicySection[] = [
     items: [
       { ar: "بيانات الحساب: الاسم، رقم الموبايل، وكلمة المرور (بتتحفظ مشفّرة ومحدش يقدر يقراها).", en: "Account data: your name, phone number and password (stored only as a one-way hash that nobody can read)." },
       { ar: "بيانات الاستمارة: النوع، تاريخ الميلاد، الطول والوزن، المدينة، الهدف، والإيميل لو كتبته.", en: "Questionnaire data: gender, date of birth, height and weight, city, goal, and your email if you enter it." },
-      { ar: "بيانات صحية بتكتبها بنفسك: الأمراض، الأدوية، الإصابات، التحاليل، الهضم، الدورة الشهرية للستات، النوم، الأكل والشرب، والنشاط والتمرين.", en: "Health data you enter yourself: conditions, medications, injuries, blood tests, digestion, menstrual cycle for women, sleep, food and drink, activity and training." },
+      { ar: "بيانات صحية بتكتبها بنفسك: الأمراض، الأدوية، الإصابات، التحاليل، الهضم، الدورة الشهرية للستات، الحمل أو الرضاعة، حساسية الأكل، النوم، الأكل والشرب، والنشاط والتمرين.", en: "Health data you enter yourself: conditions, medications, injuries, blood tests, digestion, menstrual cycle, pregnancy or breastfeeding for women, food allergies, sleep, food and drink, activity and training." },
       { ar: "بيانات المتابعة: القياسات، صور التقدّم، تسجيل التمارين والوجبات، والمية والفيتامينات والتذكيرات.", en: "Follow-up data: measurements, progress photos, workout and meal logs, water, vitamins and reminders." },
       { ar: "الرسايل والصور اللي بتبعتها للكابتن جوه التطبيق. ولو حد فيكم بلّغ عن المحادثة، بنحفظ نسخة من آخر 20 رسالة مع البلاغ.", en: "Messages and images you send to the coach inside the app. If either of you reports the chat, a copy of the last 20 messages is kept with the report." },
       { ar: "بيانات تقنية: عنوان الإنترنت (IP) لحماية تسجيل الدخول، وبيانات جهازك لو فعّلت الإشعارات، وسجل الأعطال.", en: "Technical data: your IP address to protect sign-in, your device's details if you turn notifications on, and error logs." },
@@ -55,6 +55,7 @@ export const POLICY_SECTIONS: PolicySection[] = [
       { ar: "الكابتن وفريقه المصرّح ليهم، عشان يتابعوك.", en: "The coach and the team members the coach authorises, in order to coach you." },
       { ar: "إدارة المنصة، في حدود تشغيل الخدمة وحل المشاكل التقنية ومراجعة البلاغات.", en: "The platform's administrators, only as needed to run the service, solve technical problems and review reports." },
       { ar: "شركات بتشغّل الخدمة بالنيابة عننا: Vercel لاستضافة الموقع، MongoDB Atlas لقاعدة البيانات، وCloudinary لحفظ الصور، وGoogle Firebase لإشعارات تطبيق الأندرويد، وخدمة إشعارات المتصفح لو فعّلتها. سيرفراتهم ممكن تكون برّه بلدك.", en: "Companies that run the service on our behalf: Vercel for hosting, MongoDB Atlas for the database, Cloudinary for images, Google Firebase for notifications in the Android app, and your browser's push service if you turn notifications on. Their servers may be outside your country." },
+      { ar: "Google Gemini (ذكاء اصطناعي) لتجهيز مسودة نظامك الغذائي اللي الكابتن بيراجعها. بنبعتله من غير اسمك ولا سنك ولا رقمك ولا إيميلك ولا مدينتك: النوع، الوزن والطول، الهدف، النشاط والتمرين، وأكلك وتفضيلاتك وحساسية الأكل. الأمراض والأدوية والإصابات مش بتتبعت. النظام ده مش بيتعمل للي أقل من 18 سنة ولا للحوامل والمرضعات.", en: "Google Gemini (AI), to prepare a draft of your nutrition plan that the coach reviews. It is sent without your name, age, phone, email or city: gender, weight and height, goal, activity and training, and your eating habits, food preferences and food allergies. Conditions, medications and injuries are not sent. These drafts are not made for anyone under 18, pregnant or breastfeeding." },
       { ar: "جهة رسمية لو القانون ألزمنا بده.", en: "An official authority, if the law requires us to." },
     ],
     body: [

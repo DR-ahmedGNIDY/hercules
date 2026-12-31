@@ -183,6 +183,7 @@ try {
   const full = {
     gender: "female", birthDate: "1998-05-20", weight: "70.5", height: "165", mainGoal: "fat_loss", goal1: "  Lose 8 kg ",
     conditions: "no", conditions_note: "stale note", medications: "yes", medications_note: "Vitamin D", injuries: "no",
+    pregnancy: "no", trainingDays: "3to4", allergies: "none", proteins: "chicken,eggs", diet: "all", mealsPerDay: "4",
     cycle: "yes", cycle_note: "irregular", vegetables: "daily", vegetables_note: "raw", hacker: "x", steps: "bogus", water: "99",
   };
   const cleaned = cleanIntake(full);

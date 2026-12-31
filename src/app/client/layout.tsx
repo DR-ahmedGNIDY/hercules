@@ -12,6 +12,9 @@ import { PendingActivation } from "@/components/client/pending-activation";
 import { getMyIntake } from "@/lib/services/intake";
 import { IntakeForm } from "@/components/intake/intake-form";
 
+/** Sending the questionnaire can prepare the nutrition plan after the response. */
+export const maxDuration = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   const session = await requireRole("client");
   const hasAccess = await hasBrandingAccessForClient(session.user.id);

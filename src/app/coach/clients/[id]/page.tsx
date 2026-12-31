@@ -7,6 +7,7 @@ import { getProgressHistory, toWeightSeries } from "@/lib/services/progress";
 import { getSubmittedIntakes } from "@/lib/services/intake";
 import { listClientReminders, getAdherence } from "@/lib/services/reminders";
 import { getActiveProgram } from "@/lib/services/programs";
+import { getDraftState } from "@/lib/services/nutrition-draft";
 import { getActivePlan } from "@/lib/services/nutrition-plans";
 import { getClientPerformanceAnalysis } from "@/lib/services/workout-analytics";
 import { listExerciseChangeHistoryForClient } from "@/lib/services/client-requests";
@@ -16,11 +17,15 @@ import type { IMeal } from "@/models/NutritionTemplate";
 import { ClientProfileView, type ProfileClient } from "./client-profile-view";
 
 export const dynamic = "force-dynamic";
+/** Preparing a nutrition plan waits for the AI. */
+export const maxDuration = 60;
 
 export default async function ClientProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
   const { id } = await params;
   const ctx = await requireCoachArea(canManageClients);
@@ -91,9 +96,10 @@ export default async function ClientProfilePage({
   const userCanAccessWorkout = canAccessWorkout(ctx);
   const userCanAccessNutrition = canAccessNutrition(ctx);
 
-  const [program, plan, performanceAnalysis, changeHistoryRaw] = await Promise.all([
+  const [program, plan, draft, performanceAnalysis, changeHistoryRaw] = await Promise.all([
     userCanAccessWorkout ? getActiveProgram(ctx.coachId, id) : Promise.resolve(null),
     userCanAccessNutrition ? getActivePlan(ctx.coachId, id) : Promise.resolve(null),
+    userCanAccessNutrition ? getDraftState(ctx.coachId, id) : Promise.resolve(null),
     userCanAccessWorkout
       ? getClientPerformanceAnalysis(id)
       : Promise.resolve({
@@ -147,6 +153,24 @@ export default async function ClientProfilePage({
       performanceAnalysis={performanceAnalysis}
       exerciseChangeHistory={exerciseChangeHistory}
       freezeHistory={freezeHistory}
+      initialTab={(await searchParams).tab === "nutrition" && userCanAccessNutrition ? "nutrition" : undefined}
+      nutritionDraft={
+        draft
+          ? {
+              running: draft.running,
+              error: draft.error,
+              plan: draft.plan
+                ? {
+                    id: String(draft.plan._id),
+                    nameAr: draft.plan.nameAr,
+                    nameEn: draft.plan.nameEn,
+                    meals: mealsToBuilder((draft.plan.meals ?? []) as unknown as IMeal[]),
+                    ai: draft.plan.ai ?? null,
+                  }
+                : null,
+            }
+          : null
+      }
       program={
         program
           ? {

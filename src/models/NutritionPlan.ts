@@ -21,7 +21,10 @@ export interface INutritionPlan {
     fat: number;
     fiber: number;
   };
-  status: "active" | "archived";
+  /** "draft": prepared by the AI, seen by the coach only until approved. */
+  status: "draft" | "active" | "archived";
+  /** How an AI plan's numbers were reached, shown to the coach. */
+  ai?: { bmr: number; maintenance: number; calories: number; protein: number; carbs: number; fat: number; warnings: string[] } | null;
   startDate?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -63,9 +66,16 @@ const NutritionPlanSchema = new Schema<INutritionPlan>(
     totals: { type: TotalsSchema, default: () => ({}) },
     status: {
       type: String,
-      enum: ["active", "archived"],
+      enum: ["draft", "active", "archived"],
       default: "active",
       index: true,
+    },
+    ai: {
+      type: new Schema(
+        { bmr: Number, maintenance: Number, calories: Number, protein: Number, carbs: Number, fat: Number, warnings: { type: [String], default: [] } },
+        { _id: false },
+      ),
+      default: null,
     },
     startDate: { type: Date, default: () => new Date() },
   },

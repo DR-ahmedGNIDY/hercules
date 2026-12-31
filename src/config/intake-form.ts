@@ -6,7 +6,8 @@ import { CLIENT_GOALS } from "@/lib/constants";
  * file, so a question is added or reworded here and nowhere else.
  *
  * Answers are stored as a flat string map keyed by question id; the optional
- * free-text detail of a question lives under `<id>_note`. Never rename an id
+ * free-text detail of a question lives under `<id>_note`, and a "multi" answer is
+ * a comma-separated list where "none" stands alone. Never rename an id
  * that clients have already answered.
  */
 export type Loc = { ar: string; en: string };
@@ -19,7 +20,7 @@ export interface IntakeOption {
 export interface IntakeQuestion {
   id: string;
   label: Loc;
-  type: "text" | "area" | "date" | "number" | "choice" | "freq" | "yesno" | "meal";
+  type: "text" | "area" | "date" | "number" | "choice" | "freq" | "yesno" | "meal" | "multi";
   required?: boolean;
   placeholder?: Loc;
   options?: IntakeOption[];
@@ -34,6 +35,8 @@ export interface IntakeQuestion {
   note?: Loc;
   /** Values that reveal the detail (default: "yes" for yes/no, any for the rest). */
   noteWhen?: string[];
+  /** The detail must be filled in when it is asked for. */
+  noteRequired?: boolean;
   /** Only asked when another answer has this value. */
   showIf?: { id: string; value: string };
   /** These values are highlighted to the coach as something to watch. */
@@ -176,6 +179,15 @@ export const INTAKE_CHAPTERS: IntakeChapter[] = [
         alertOn: ["yes"],
       },
       {
+        id: "pregnancy",
+        type: "choice",
+        required: true,
+        label: { ar: "إنتي حامل أو بترضّعي؟", en: "Are you pregnant or breastfeeding?" },
+        options: [o("no", "لأ", "No"), o("pregnant", "حامل", "Pregnant"), o("breastfeeding", "برضّع", "Breastfeeding")],
+        showIf: { id: "gender", value: "female" },
+        alertOn: ["pregnant", "breastfeeding"],
+      },
+      {
         id: "bloodTest",
         type: "area",
         label: { ar: "أبرز الملاحظات في آخر تحليل دم", en: "Anything notable in your last blood test" },
@@ -291,6 +303,114 @@ export const INTAKE_CHAPTERS: IntakeChapter[] = [
     ],
   },
   {
+    id: "taste",
+    title: { ar: "ذوقك في الأكل", en: "Your taste" },
+    subtitle: { ar: "على أساسها بنجهّز نظامك، بمساعدة الذكاء الاصطناعي ومراجعة الكابتن.", en: "Your plan is prepared from these, with AI help and your coach's review." },
+    questions: [
+      {
+        id: "allergies",
+        type: "multi",
+        required: true,
+        label: { ar: "عندك حساسية من أكل معيّن؟", en: "Any food allergies?" },
+        options: [
+          o("none", "مفيش حساسية", "No allergies"),
+          o("milk", "اللبن ومنتجاته", "Milk and dairy"),
+          o("egg", "البيض", "Eggs"),
+          o("fish", "السمك", "Fish"),
+          o("shellfish", "الجمبري والبحريات", "Shellfish"),
+          o("nuts", "المكسرات والسوداني", "Nuts and peanuts"),
+          o("gluten", "القمح (جلوتين)", "Wheat (gluten)"),
+          o("legumes", "الفول والبقوليات", "Fava beans and legumes"),
+          o("sesame", "السمسم والطحينة", "Sesame and tahini"),
+          o("other", "حاجة تانية", "Something else"),
+        ],
+        note: { ar: "اكتب الأكل اللي عندك حساسية منه", en: "Which foods?" },
+        noteWhen: ["other"],
+        noteRequired: true,
+        alertOn: ["milk", "egg", "fish", "shellfish", "nuts", "gluten", "legumes", "sesame", "other"],
+      },
+      {
+        id: "proteins",
+        type: "multi",
+        required: true,
+        label: { ar: "إيه أكتر أنواع البروتين اللي بتحبها؟ اختار كل اللي يناسبك", en: "Which proteins do you like most? Pick all that suit you" },
+        options: [
+          o("chicken", "فراخ", "Chicken"),
+          o("beef", "لحمة", "Red meat"),
+          o("fish", "سمك وتونة", "Fish and tuna"),
+          o("seafood", "جمبري وبحريات", "Shrimp and seafood"),
+          o("eggs", "بيض", "Eggs"),
+          o("dairy", "جبن وزبادي", "Cheese and yogurt"),
+          o("legumes", "فول وعدس وبقوليات", "Beans and lentils"),
+          o("turkey", "ديك رومي", "Turkey"),
+          o("liver", "كبدة", "Liver"),
+          o("whey", "بروتين باودر", "Protein powder"),
+        ],
+      },
+      {
+        id: "carbsLiked",
+        type: "multi",
+        label: { ar: "بتحب أنهي نشويات؟", en: "Which carbs do you like?" },
+        options: [
+          o("rice", "رز", "Rice"),
+          o("bread", "عيش بلدي", "Baladi bread"),
+          o("pasta", "مكرونة", "Pasta"),
+          o("potato", "بطاطس", "Potatoes"),
+          o("sweetpotato", "بطاطا", "Sweet potatoes"),
+          o("oats", "شوفان", "Oats"),
+          o("bulgur", "برغل وفريك", "Bulgur and freekeh"),
+          o("toast", "توست", "Toast"),
+        ],
+      },
+      {
+        id: "diet",
+        type: "choice",
+        required: true,
+        label: { ar: "نظام أكلك", en: "How do you eat?" },
+        options: [
+          o("all", "باكل كل حاجة", "I eat everything"),
+          o("vegetarian", "نباتي (باكل بيض ولبن)", "Vegetarian"),
+          o("vegan", "نباتي صرف", "Vegan"),
+        ],
+      },
+      { id: "favorites", type: "area", label: { ar: "أكلات بتحبها ونفسك تبقى في النظام", en: "Foods you love and want in the plan" } },
+      { id: "dislikes", type: "area", label: { ar: "أكلات مش بتحبها ومش عايزها خالص", en: "Foods you dislike and never want" }, placeholder: { ar: "مثلاً: كوسة، سمك، لبن رايب", en: "e.g. zucchini, fish, buttermilk" } },
+      {
+        id: "mealsPerDay",
+        type: "choice",
+        required: true,
+        label: { ar: "عايز تاكل كام وجبة في اليوم؟", en: "How many meals a day suit you?" },
+        options: [
+          o("3", "٣ وجبات", "3 meals"),
+          o("4", "٤ وجبات", "4 meals"),
+          o("5", "٥ وجبات", "5 meals"),
+          o("6", "٦ وجبات", "6 meals"),
+        ],
+      },
+      {
+        id: "cooking",
+        type: "choice",
+        label: { ar: "بتجيب أكلك منين؟", en: "Where does your food come from?" },
+        options: [
+          o("home", "مطبوخ في البيت", "Cooked at home"),
+          o("self", "بطبخ لنفسي", "I cook for myself"),
+          o("quick", "حاجات سريعة من غير طبخ", "Quick, no cooking"),
+          o("out", "أغلبه من برّه", "Mostly from outside"),
+        ],
+      },
+      {
+        id: "budget",
+        type: "choice",
+        label: { ar: "ميزانية الأكل", en: "Food budget" },
+        options: [
+          o("low", "اقتصادية", "Economical"),
+          o("mid", "متوسطة", "Average"),
+          o("open", "مفتوحة", "Flexible"),
+        ],
+      },
+    ],
+  },
+  {
     id: "consumption",
     title: { ar: "بتاكل ده قد إيه؟", en: "How often?" },
     subtitle: { ar: "دوس على العمود اللي يناسبك.", en: "Tap the bar that fits you." },
@@ -384,6 +504,29 @@ export const INTAKE_CHAPTERS: IntakeChapter[] = [
         note: { ar: "بقالك قد إيه وكام يوم في الأسبوع؟", en: "For how long, and how many days a week?" },
         noteWhen: ["now", "before"],
       },
+      {
+        id: "trainingDays",
+        type: "choice",
+        required: true,
+        label: { ar: "هتتمرن كام يوم في الأسبوع؟", en: "How many days a week will you train?" },
+        options: [
+          o("none", "مش هتمرن دلوقتي", "Not training now"),
+          o("1to2", "يوم أو يومين", "1–2 days"),
+          o("3to4", "٣ أو ٤ أيام", "3–4 days"),
+          o("5plus", "٥ أيام أو أكتر", "5 or more"),
+        ],
+      },
+      {
+        id: "trainingTime",
+        type: "choice",
+        label: { ar: "بتتمرن إمتى؟", en: "When do you train?" },
+        options: [
+          o("morning", "الصبح", "Morning"),
+          o("afternoon", "العصر", "Afternoon"),
+          o("evening", "بالليل", "Evening"),
+          o("varies", "بيختلف", "It varies"),
+        ],
+      },
       { id: "sport", type: "yesno", label: { ar: "بتلعب رياضة معينة؟", en: "Do you play a sport?" }, note: { ar: "إيه هي؟", en: "Which one?" } },
       {
         id: "classes",
@@ -414,11 +557,25 @@ export function isAsked(q: IntakeQuestion, answers: IntakeAnswers): boolean {
   return !q.showIf || answers[q.showIf.id] === q.showIf.value;
 }
 
+/** Values of a "multi" answer (a plain answer gives itself). */
+export const splitMulti = (v: string | undefined): string[] => (v ? v.split(",").filter(Boolean) : []);
+
+/** Adds or removes one value of a "multi" answer; "none" clears the others. */
+export function toggleMulti(current: string | undefined, value: string): string {
+  const now = splitMulti(current);
+  if (now.includes(value)) return now.filter((x) => x !== value).join(",");
+  return (value === "none" ? [value] : [...now.filter((x) => x !== "none"), value]).join(",");
+}
+
+/** Answers of this question the coach must notice. */
+export const isAlert = (q: IntakeQuestion, answers: IntakeAnswers): boolean =>
+  splitMulti(answers[q.id]).some((v) => q.alertOn?.includes(v));
+
 /** Whether the question's free-text detail applies to the current answer. */
 export function wantsNote(q: IntakeQuestion, answers: IntakeAnswers): boolean {
   const v = answers[q.id];
   if (!q.note || !v) return false;
-  return (q.noteWhen ?? (q.type === "yesno" ? ["yes"] : [v])).includes(v);
+  return (q.noteWhen ?? (q.type === "yesno" ? ["yes"] : [v])).some((x) => splitMulti(v).includes(x));
 }
 
 export function optionsOf(q: IntakeQuestion): IntakeOption[] {
@@ -449,6 +606,10 @@ function cleanValue(q: IntakeQuestion, raw: string): string | null {
     case "yesno":
     case "freq":
       return optionsOf(q).some((x) => x.value === v) ? v : null;
+    case "multi": {
+      const picked = optionsOf(q).map((x) => x.value).filter((x) => splitMulti(v).includes(x));
+      return picked.length === 0 ? null : (picked.length > 1 ? picked.filter((x) => x !== "none") : picked).join(",");
+    }
     case "number": {
       const n = Number(v);
       return Number.isFinite(n) && n >= (q.min ?? -Infinity) && n <= (q.max ?? Infinity) ? String(n) : null;
@@ -487,7 +648,7 @@ export function cleanIntake(raw: Record<string, unknown>, chapters = INTAKE_CHAP
     }
   }
   const missing = questions
-    .filter((q) => q.required && isAsked(q, { ...(raw as IntakeAnswers), ...answers }) && !answers[q.id])
+    .filter((q) => q.required && isAsked(q, { ...(raw as IntakeAnswers), ...answers }) && (!answers[q.id] || (q.noteRequired && wantsNote(q, answers) && !answers[noteKey(q.id)])))
     .map((q) => q.id);
   return { answers, missing };
 }

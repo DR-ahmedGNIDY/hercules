@@ -54,7 +54,7 @@ try {
   } catch {
     limitOk = false;
   }
-  check("no client limit (10,000 new clients allowed)", limitOk);
+  check("the platform client cap applies (10,000 new clients refused)", !limitOk);
 
   const second = await svc.createCoachAccount({ name: "Second", username: "second", password: "Passw0rd!" });
   check("second coach is not primary", !second.isPrimary && (await svc.getPrimaryCoachId()) === first.coachId);

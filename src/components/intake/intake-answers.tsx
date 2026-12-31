@@ -2,22 +2,23 @@
 
 import { AlertTriangle } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { INTAKE_CHAPTERS, noteKey, optionsOf, type IntakeAnswers as Answers, type IntakeQuestion } from "@/config/intake-form";
+import { INTAKE_CHAPTERS, isAlert, noteKey, optionsOf, splitMulti, type IntakeAnswers as Answers, type IntakeQuestion } from "@/config/intake-form";
 import { cn } from "@/lib/utils";
 
 /** Coach's read-only view of a questionnaire: things to watch first, then every answer. */
-export function IntakeAnswers({ answers, className }: { answers: Answers; className?: string }) {
+export function IntakeAnswers({ answers, className, alertsOnly }: { answers: Answers; className?: string; alertsOnly?: boolean }) {
   const { locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
 
   function text(q: IntakeQuestion): string {
     const v = answers[q.id];
-    const main = optionsOf(q).find((x) => x.value === v)?.label[locale] ?? (q.unit ? `${v} ${q.unit[locale]}` : v);
+    const picked = optionsOf(q).filter((x) => splitMulti(v).includes(x.value));
+    const main = picked.map((x) => x.label[locale]).join(L("، ", ", ")) || (q.unit ? `${v} ${q.unit[locale]}` : v);
     const note = answers[noteKey(q.id)];
     return note ? `${main} — ${note}` : main;
   }
 
-  const alerts = INTAKE_CHAPTERS.flatMap((c) => c.questions).filter((q) => q.alertOn?.includes(answers[q.id]));
+  const alerts = INTAKE_CHAPTERS.flatMap((c) => c.questions).filter((q) => isAlert(q, answers));
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -38,7 +39,7 @@ export function IntakeAnswers({ answers, className }: { answers: Answers; classN
         </section>
       )}
 
-      {INTAKE_CHAPTERS.map((c) => {
+      {!alertsOnly && INTAKE_CHAPTERS.map((c) => {
         const answered = c.questions.filter((q) => answers[q.id]);
         if (answered.length === 0) return null;
         return (

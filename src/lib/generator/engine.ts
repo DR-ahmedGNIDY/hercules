@@ -298,7 +298,8 @@ export function generatePlan(
           startGram: locked,
         };
       }
-      const b = categoryGramBounds(c.food.category);
+      const base = categoryGramBounds(c.food.category);
+      const b = c.food.portion ? { ...base, min: c.food.portion[0], max: c.food.portion[1] } : base;
       // Seed each food near its share of the day's calories so the descent
       // starts from a balanced portion rather than all-or-nothing.
       const startCal = dayTarget.calories * c.startShare;
