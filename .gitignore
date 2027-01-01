@@ -91,3 +91,6 @@ mobile/android/keystore.properties
 # Firebase config and service-account keys: this computer and Vercel only (the repo is public)
 google-services.json
 *firebase-adminsdk*.json
+
+# Exercise videos with the HERCULES mark (uploaded to Cloudinary, not kept here)
+/تمارين - علامة HERCULES/
